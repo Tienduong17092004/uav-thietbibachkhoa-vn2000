@@ -1,0 +1,53 @@
+{
+  "model_id": "phenophys_rgb_to_m3m",
+  "name": "PhenoPhysSpectralNet (RGB Phantom 4 RTK -> Mavic 3M 4-Band)",
+  "version": "1.0.0",
+  "onnx_file": "phenophys_rgb_to_m3m.onnx",
+  "onnx_url": "/models/spectral/phenophys_rgb_to_m3m.onnx",
+  "sha256": "627f5acbc512b30fb6e454c2ab21686385f2317ff6e67707e68a7709ce662ea0",
+  "size_bytes": 1474686,
+  "size_mb": 1.47,
+  "params": 357532,
+  "opset_version": 17,
+  "input": {
+    "name": "rgb_input",
+    "dtype": "float32",
+    "layout": "NCHW",
+    "shape": [1, 3, "height", "width"],
+    "range": [0.0, 1.0],
+    "channels": ["R", "G", "B"]
+  },
+  "output": {
+    "name": "m3m_4band_output",
+    "dtype": "float32",
+    "layout": "NCHW",
+    "shape": [1, 4, "height", "width"],
+    "range": [0.0, 1.0],
+    "bands": [
+      {"index": 0, "name": "G_560nm", "label": "Green (560 nm)", "wavelength_nm": 560},
+      {"index": 1, "name": "R_650nm", "label": "Red (650 nm)", "wavelength_nm": 650},
+      {"index": 2, "name": "RE_730nm", "label": "Red Edge (730 nm)", "wavelength_nm": 730},
+      {"index": 3, "name": "NIR_860nm", "label": "NIR (860 nm)", "wavelength_nm": 860}
+    ]
+  },
+  "inference_defaults": {
+    "tile_size": 256,
+    "overlap": 48,
+    "blending": "hann2d",
+    "execution_providers": ["webgpu", "wasm"]
+  },
+  "verified_metrics": {
+    "training_images_vietnam_m3m": 1134,
+    "heldout_test_images": 208,
+    "test_psnr_mean_db": 27.65,
+    "test_ssim_mean": 0.8409,
+    "test_sam_deg": 4.23,
+    "test_mrae_pct": 9.48,
+    "test_ndvi_mae": 0.0651,
+    "test_ndvi_r2": 0.6045,
+    "test_ndre_mae": 0.0364,
+    "test_ndre_r2": 0.4945,
+    "fullsize_1280x960_psnr_db": 29.45,
+    "fullsize_1280x960_ndvi_r2": 0.7008
+  }
+}

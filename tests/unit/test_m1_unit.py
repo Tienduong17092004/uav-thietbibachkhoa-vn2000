@@ -853,8 +853,78 @@ class TestRound3KeyManagementAndAutoTPUM3(unittest.TestCase):
                 srv.shutdown()
                 srv.server_close()
 
+    def test_virtual_m3m_spectral_onnx_integration_and_serving(self) -> None:
+        """Verify phenophys_rgb_to_m3m.onnx asset integrity, live HTTP serving, and synced WebGPU UI."""
+        import hashlib
+        import tempfile
+        import threading
+        import urllib.request
+
+        from uav_app.adapters.webgpu_public_server import make_public_webgpu_server
+
+        onnx_path = PROJECT_ROOT / "models" / "spectral" / "phenophys_rgb_to_m3m.onnx"
+        meta_path = PROJECT_ROOT / "models" / "spectral" / "phenophys_rgb_to_m3m.json"
+        self.assertTrue(onnx_path.is_file(), "Missing integrated models/spectral/phenophys_rgb_to_m3m.onnx")
+        self.assertTrue(meta_path.is_file(), "Missing models/spectral/phenophys_rgb_to_m3m.json")
+
+        raw_onnx = onnx_path.read_bytes()
+        self.assertEqual(len(raw_onnx), 1474686)
+        self.assertEqual(
+            hashlib.sha256(raw_onnx).hexdigest(),
+            "627f5acbc512b30fb6e454c2ab21686385f2317ff6e67707e68a7709ce662ea0",
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            srv = make_public_webgpu_server(host="127.0.0.1", port=0)
+            srv.workspace_store_dir = Path(tmpdir)
+            port = srv.server_address[1]
+            t = threading.Thread(target=srv.serve_forever, daemon=True)
+            t.start()
+            try:
+                base = f"http://127.0.0.1:{port}"
+                # 1. /api/health advertises spectral_m3m_model
+                with urllib.request.urlopen(f"{base}/api/health", timeout=3) as resp:
+                    health = json.loads(resp.read().decode("utf-8"))
+                self.assertEqual(health.get("spectral_m3m_model"), "/models/spectral/phenophys_rgb_to_m3m.onnx")
+
+                # 2. /api/spectral/model-info returns verified metadata
+                with urllib.request.urlopen(f"{base}/api/spectral/model-info", timeout=3) as resp:
+                    info = json.loads(resp.read().decode("utf-8"))
+                self.assertTrue(info.get("available"))
+                self.assertEqual(info.get("model_id"), "phenophys_rgb_to_m3m")
+                self.assertEqual(info.get("size_bytes"), 1474686)
+
+                # 3. /models/spectral/phenophys_rgb_to_m3m.onnx serves exact binary with CORS
+                with urllib.request.urlopen(f"{base}/models/spectral/phenophys_rgb_to_m3m.onnx", timeout=5) as resp:
+                    served_bytes = resp.read()
+                    self.assertEqual(resp.headers.get("Access-Control-Allow-Origin"), "*")
+                self.assertEqual(len(served_bytes), len(raw_onnx))
+                self.assertEqual(hashlib.sha256(served_bytes).hexdigest(), hashlib.sha256(raw_onnx).hexdigest())
+
+                # 4. HTML, ui/index.html, and Cloudflare Worker all contain the synced WebGPU Virtual M3M UI
+                html = (PROJECT_ROOT / "MO_WEB_NHAN_DIEN_NGAY.html").read_text(encoding="utf-8")
+                ui_html = (PROJECT_ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+                worker_js = (PROJECT_ROOT / "deploy" / "cloudflare_worker_thietbibachkhoa.js").read_text(encoding="utf-8")
+                self.assertEqual(html, ui_html)
+                for sym in (
+                    "btn-mode-virtual-m3m",
+                    "center-m3m-toolbar",
+                    "virtual-m3m-panel",
+                    "/models/spectral/phenophys_rgb_to_m3m.onnx",
+                    "async function runVirtualM3MWebGPUInference(",
+                    "function buildFloat32GeoTiffBuffer(",
+                    "function exportVirtualM3MGeoTiff(",
+                ):
+                    self.assertIn(sym, html)
+                    self.assertIn(sym, worker_js)
+                self.assertIn("/api/spectral/model-info", worker_js)
+            finally:
+                srv.shutdown()
+                srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()
+
 
 

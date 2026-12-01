@@ -6,6 +6,7 @@ COPY uav_app /app/uav_app
 COPY config/agent_model_tiers.json config/cloudflared_thietbibachkhoa.yml config/uav_keys_google_sheet.csv /app/config/
 COPY deploy /app/deploy
 COPY scripts /app/scripts
+COPY models/spectral /app/models/spectral
 COPY MO_WEB_NHAN_DIEN_NGAY.html AGENTS.md MODEL_TIERS_POLICY.md DOMAIN_SETUP_THIETBIBACHKHOA.md TPU_OFFLOAD_ULTRA_GUIDE.md HUONG_DAN_VUOT_TUONG_LUA_THIETBIBACHKHOA.md /app/
 
 ENV HOST=0.0.0.0

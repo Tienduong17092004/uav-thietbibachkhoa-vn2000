@@ -157,6 +157,9 @@ def make_server(project_root: Path, app_root: Path, port: int) -> ThreadingHTTPS
                     elif route.startswith("/vendor/anime/"):
                         root = app_root.parent / "skills" / "anime-master" / "dist" / "bundles"
                         relative = route[len("/vendor/anime/"):]
+                    elif route.startswith("/models/spectral/"):
+                        root = app_root / "models" / "spectral"
+                        relative = route[len("/models/spectral/"):]
                     elif route in {"/graph.html", "/callflow.html", "/graph.json", "/GRAPH_REPORT.md"}:
                         root = app_root / "graphify-out"
                         relative = route.lstrip("/")
