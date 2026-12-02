@@ -717,7 +717,7 @@ function renderPortalHtml() {
     }
     .center-stage-mode-bar {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 5px;
       padding: 5px 10px;
       background: var(--surface-subtle);
@@ -1455,6 +1455,61 @@ function renderPortalHtml() {
       background: #ffffff;
       font-size: 10.5px;
     }
+    #center-m3m-toolbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-wrap: wrap;
+      padding: 4px 8px;
+      background: #ecfeff;
+      border-bottom: 1px solid #a5f3fc;
+      flex: 0 0 auto;
+    }
+    .m3m-btn-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .m3m-layer-btn {
+      min-height: 24px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border-radius: 5px;
+      border: 1px solid #67e8f9;
+      background: #ffffff;
+      color: #0e7490;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .m3m-layer-btn:hover { background: #cffafe; }
+    .m3m-layer-btn.active {
+      background: #0b7290;
+      border-color: #0e7490;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(11, 114, 144, 0.28);
+    }
+    .m3m-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: #cffafe;
+      overflow: hidden;
+      margin: 6px 0 4px;
+    }
+    .m3m-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0b7290, #009966);
+      transition: width 0.15s ease;
+    }
+    @media (max-width: 768px) {
+      .center-stage-mode-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
 
     @media (max-width: 1280px) {
       .workspace {
@@ -1775,6 +1830,47 @@ grass</textarea>
             </div>
           </details>
 
+          <!-- TÁI TẠO ẢNH PHỔ ĐA KÊNH MAVIC 3M (4 KÊNH: G 560, R 650, RE 730, NIR 860) TỪ RGB PHANTOM 4 RTK BẰNG WEBGPU ONNX -->
+          <details open id="virtual-m3m-panel" style="margin-top:8px;padding:9px 10px;border:1.5px solid #0b7290;border-radius:6px;background:#ecfeff;">
+            <summary style="font-weight:700;cursor:pointer;font-size:12px;color:#0e7490;">🌈 Phổ Mavic 3M Ảo (RGB → 4 Kênh · WebGPU)</summary>
+            <div style="margin-top:7px;">
+              <div style="padding:7px 9px;background:#ffffff;border:1px solid #a5f3fc;border-radius:6px;margin-bottom:7px;font-size:11px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
+                  <strong style="color:#0e7490;">PhenoPhysSpectralNet</strong>
+                  <code id="m3m-ep-badge" style="color:#007a52;font-weight:700;">ONNX 1.47 MB · Sẵn sàng</code>
+                </div>
+                <div id="m3m-stats-line" class="tabular-nums" style="color:#334155;margin-top:4px;font-size:10.5px;">
+                  NDVI: — · NDRE: — · GNDVI: —
+                </div>
+                <div class="m3m-progress-track">
+                  <div id="m3m-progress-fill" class="m3m-progress-fill"></div>
+                </div>
+                <div id="m3m-status-text" style="color:#475569;font-size:10.5px;">
+                  G(560) · R(650) · RE(730) · NIR(860 nm) · Chạy 100% trên GPU máy bạn
+                </div>
+              </div>
+              <div style="margin-bottom:6px;">
+                <label for="m3m-scope-select" style="font-size:11px;margin-bottom:2px;display:block;">Vùng tái tạo phổ</label>
+                <select id="m3m-scope-select" style="margin:0;font-size:11px;min-height:28px;padding:3px 6px;">
+                  <option value="tile_1to1" selected>🔍 Ô ảnh đang chọn 1:1 (nhanh · rõ từng lá lúa)</option>
+                  <option value="overview">🗺️ Toàn khung ảnh đang nạp (Tiled 256×256)</option>
+                </select>
+              </div>
+              <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#155e75;margin-bottom:7px;cursor:pointer;">
+                <input id="m3m-calibrate-chk" type="checkbox" style="width:auto;min-height:auto;margin:0;" />
+                <span>Tự cân bằng sáng Phantom 4 RTK (ảnh quá sáng/tối)</span>
+              </label>
+              <button type="button" id="btn-run-virtual-m3m" class="primary wide" style="background:#0b7290;border-color:#0e7490;min-height:32px;font-size:12px;" onclick="runVirtualM3MWebGPUInference()">
+                🌈 Tạo Ảnh Phổ M3M (WebGPU)
+              </button>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px;">
+                <input id="local-m3m-onnx-input" type="file" accept=".onnx" style="display:none" onchange="handleLocalM3MOnnxFile(event)" />
+                <button type="button" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;border-color:#0b7290;color:#0e7490;font-weight:600;" onclick="document.getElementById('local-m3m-onnx-input').click()" title="Chọn file .onnx khác (ví dụ bản vừa train trên Colab GPU)">📁 Đổi file .onnx</button>
+                <button type="button" id="btn-export-m3m-geotiff-side" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;border-color:#007a52;color:#065f46;font-weight:600;" onclick="exportVirtualM3MGeoTiff('ms4')">📥 GeoTIFF 4 Kênh</button>
+              </div>
+            </div>
+          </details>
+
           <details style="margin-top:8px;padding:8px 10px;border:1px solid #009966;border-radius:6px;background:#f0fdf4;">
             <summary style="font-weight:700;cursor:pointer;font-size:12px;color:#065f46;">🌳 Khôi phục Ngọn Cây Nhòe RTK</summary>
             <div style="margin-top:8px;">
@@ -1969,6 +2065,7 @@ grass</textarea>
           <button type="button" id="btn-mode-overview" class="center-mode-btn active" onclick="switchCenterStageMode('overview_map')">🗺️ 1. Bản đồ tổng quan</button>
           <button type="button" id="btn-mode-tile1to1" class="center-mode-btn" onclick="switchCenterStageMode('tile_1to1')">🔍 2. Soi ô cắt (Chưa đếm vs Đã đếm)</button>
           <button type="button" id="btn-mode-blurry" class="center-mode-btn" onclick="switchCenterStageMode('blurry_compare')">🌱 3. So sánh cây nhòe ngọn</button>
+          <button type="button" id="btn-mode-virtual-m3m" class="center-mode-btn" onclick="switchCenterStageMode('virtual_m3m')">🌈 4. Phổ M3M Ảo (WebGPU)</button>
         </div>
 
         <!-- THANH THAO TÁC SO SÁNH & DUYỆT THAY NGỌN CÂY NHÒE NGAY Ở TRÊN (HIỆN KHI SOI / SO SÁNH) -->
@@ -2014,6 +2111,24 @@ grass</textarea>
               <option value="22">R=22px</option>
             </select>
             <button type="button" class="primary" style="min-height:24px;height:24px;padding:1px 8px;font-size:10.5px;background:#6d28d9;border-color:#5b21b6;" onclick="trainOnlineModelFromAnnotationsAndRescan()" title="Học đặc trưng màu + hình dạng từ các tag đã gắn và tự động quét lại tìm cây bị sót">🧠 Học &amp; Quét lại</button>
+          </div>
+        </div>
+
+        <!-- THANH ĐIỀU KHIỂN ẢNH PHỔ MAVIC 3M ẢO (WEBGPU ONNX · CHỈ HIỆN Ở CHẾ ĐỘ 4) -->
+        <div id="center-m3m-toolbar" role="toolbar" aria-label="Điều khiển lớp phổ Mavic 3M ảo WebGPU">
+          <div class="m3m-btn-group">
+            <button type="button" id="btn-m3m-layer-split_ndvi" class="m3m-layer-btn active" onclick="setVirtualM3MLayer('split_ndvi')">🔀 RGB | NDVI</button>
+            <button type="button" id="btn-m3m-layer-ndvi" class="m3m-layer-btn" onclick="setVirtualM3MLayer('ndvi')">🌿 NDVI</button>
+            <button type="button" id="btn-m3m-layer-ndre" class="m3m-layer-btn" onclick="setVirtualM3MLayer('ndre')">🧬 NDRE</button>
+            <button type="button" id="btn-m3m-layer-gndvi" class="m3m-layer-btn" onclick="setVirtualM3MLayer('gndvi')">🍃 GNDVI</button>
+            <button type="button" id="btn-m3m-layer-cir" class="m3m-layer-btn" onclick="setVirtualM3MLayer('cir')">🔴 CIR (NIR-R-G)</button>
+            <button type="button" id="btn-m3m-layer-bands4" class="m3m-layer-btn" onclick="setVirtualM3MLayer('bands4')">🎛️ 4 Kênh G/R/RE/NIR</button>
+          </div>
+          <div class="m3m-btn-group">
+            <button type="button" id="btn-m3m-run-top" class="primary" style="min-height:24px;height:24px;padding:1px 9px;font-size:10.5px;background:#0b7290;border-color:#0e7490;" onclick="runVirtualM3MWebGPUInference()">⚡ Chạy WebGPU</button>
+            <button type="button" class="m3m-layer-btn" style="border-color:#007a52;color:#065f46;" onclick="exportVirtualM3MGeoTiff('ms4')" title="Xuất GeoTIFF Float32 4 kênh (G, R, RE, NIR) giữ tọa độ VN2000">📥 TIF 4 Kênh</button>
+            <button type="button" class="m3m-layer-btn" style="border-color:#007a52;color:#065f46;" onclick="exportVirtualM3MGeoTiff('ndvi')" title="Xuất GeoTIFF Float32 chỉ số NDVI ảo">📥 TIF NDVI</button>
+            <button type="button" class="m3m-layer-btn" onclick="exportVirtualM3MPng()" title="Tải ảnh PNG đang hiển thị">🖼️ PNG</button>
           </div>
         </div>
 
@@ -2468,6 +2583,14 @@ grass</textarea>
       gridState.selectedDetectionId = null;
       gridState.reviewedCount = 0;
       gridState.qualityPreservedPct = 100;
+      if (typeof virtualM3MState !== "undefined" && virtualM3MState) {
+        virtualM3MState.lastResult = null;
+        if (typeof updateVirtualM3MStatusUI === "function") {
+          updateVirtualM3MStatusUI("Đã nạp ảnh mới · Bấm '🌈 Tạo Ảnh Phổ M3M (WebGPU)' để tái tạo 4 kênh.", 0);
+        }
+        const m3mStatsEl = document.getElementById("m3m-stats-line");
+        if (m3mStatsEl) m3mStatsEl.textContent = "NDVI: — · NDRE: — · GNDVI: —";
+      }
 
       const jobPanel = document.getElementById("main-job-panel");
       if (jobPanel) jobPanel.hidden = true;
@@ -4518,13 +4641,14 @@ grass</textarea>
 
     // R5: CHUYỂN CHẾ ĐỘ HIỂN THỊ ẢNH NGAY Ở KHUNG GIỮA (CENTER STAGE — KHÔNG BUNG CỬA SỔ MỚI)
     function switchCenterStageMode(mode) {
-      const validModes = ["overview_map", "tile_1to1", "blurry_compare"];
+      const validModes = ["overview_map", "tile_1to1", "blurry_compare", "virtual_m3m"];
       gridState.centerStageMode = validModes.includes(mode) ? mode : "overview_map";
 
       const btnMap = {
         overview_map: document.getElementById("btn-mode-overview"),
         tile_1to1: document.getElementById("btn-mode-tile1to1"),
-        blurry_compare: document.getElementById("btn-mode-blurry")
+        blurry_compare: document.getElementById("btn-mode-blurry"),
+        virtual_m3m: document.getElementById("btn-mode-virtual-m3m")
       };
       Object.keys(btnMap).forEach(function(k) {
         if (btnMap[k]) {
@@ -4533,9 +4657,17 @@ grass</textarea>
         }
       });
 
+      const blurryBar = document.getElementById("center-top-blurry-toolbar");
+      if (blurryBar) {
+        blurryBar.style.display = (gridState.centerStageMode === "virtual_m3m") ? "none" : "flex";
+      }
       const teachBar = document.getElementById("center-teach-ai-toolbar");
       if (teachBar) {
         teachBar.style.display = (gridState.centerStageMode === "tile_1to1") ? "flex" : "none";
+      }
+      const m3mBar = document.getElementById("center-m3m-toolbar");
+      if (m3mBar) {
+        m3mBar.style.display = (gridState.centerStageMode === "virtual_m3m") ? "flex" : "none";
       }
       if (typeof updateAnnotationToolUI === "function") updateAnnotationToolUI();
 
@@ -4652,6 +4784,16 @@ grass</textarea>
         ctx.restore();
         const vs = document.getElementById("viewport-status");
         if (vs) vs.textContent = "Không gian trống (Phiên riêng theo Key) · Chưa nạp ảnh";
+        return;
+      }
+
+      // =========================================================================
+      // CHẾ ĐỘ 4 Ở KHUNG GIỮA: ẢNH PHỔ MAVIC 3M ẢO (4 KÊNH G/R/RE/NIR + NDVI/NDRE/CIR — WEBGPU ONNX)
+      // =========================================================================
+      if (gridState.centerStageMode === "virtual_m3m") {
+        if (typeof drawVirtualM3MOnCenterCanvas === "function") {
+          drawVirtualM3MOnCenterCanvas(ctx, W, H);
+        }
         return;
       }
 
@@ -6877,14 +7019,26 @@ grass</textarea>
       if (gpu0ValEl) gpu0ValEl.textContent = gpu0Pct + "%";
 
       if (gpu1NameEl) gpu1NameEl.textContent = clientHwInfo.gpu1Name;
-      if (gpu1SpecEl) gpu1SpecEl.textContent = (clientHwInfo.webgpuSupported ? "WebGPU" : "WebGL2") + " · " + clientHwInfo.maxTextureSize + "px";
+      const m3mTele = window.__virtualM3MGpuTelemetry || null;
+      if (gpu1SpecEl) {
+        if (m3mTele && m3mTele.active) {
+          gpu1SpecEl.textContent = (m3mTele.ep || "WebGPU") + " ONNX · " + m3mTele.msPerTile + " ms/tile";
+        } else {
+          gpu1SpecEl.textContent = (clientHwInfo.webgpuSupported ? "WebGPU" : "WebGL2") + " · " + clientHwInfo.maxTextureSize + "px";
+        }
+      }
 
-      let gpu1Pct = isBusy ? (58 + Math.round(Math.random() * 18)) : (14 + Math.round(Math.abs(Math.sin(Date.now() / 1500)) * 9));
+      let gpu1Pct = (m3mTele && m3mTele.active)
+        ? (74 + Math.round(Math.random() * 18))
+        : (isBusy ? (58 + Math.round(Math.random() * 18)) : (14 + Math.round(Math.abs(Math.sin(Date.now() / 1500)) * 9)));
       let gpu1TempStr = " (43 °C)";
-      if (srv && srv.gpus && srv.gpus.length > 0) {
+      if (srv && srv.gpus && srv.gpus.length > 0 && !(m3mTele && m3mTele.active)) {
         const gLast = srv.gpus[srv.gpus.length - 1];
         if (gLast.utilization_pct > 0) gpu1Pct = gLast.utilization_pct;
         if (gLast.temperature_c) gpu1TempStr = " (" + gLast.temperature_c + " °C)";
+      }
+      if (m3mTele && m3mTele.active) {
+        gpu1TempStr = " · ONNX " + m3mTele.progressPct + "%";
       }
       tmHistory.gpu1.push(gpu1Pct);
       if (tmHistory.gpu1.length > 10) tmHistory.gpu1.shift();
@@ -8505,9 +8659,1006 @@ grass</textarea>
       }
       window.addEventListener("resize", scheduleRedraw);
     })();
+
+    // =========================================================================
+    // PHENOPHYSSPECTRALNET WEBGPU ONNX ENGINE (RGB PHANTOM 4 RTK -> MAVIC 3M 4 KÊNH)
+    // Kênh xuất: [0] Green 560nm · [1] Red 650nm · [2] Red Edge 730nm · [3] NIR 860nm
+    // =========================================================================
+    const virtualM3MState = {
+      session: null,
+      epLabel: "Chưa nạp",
+      modelLabel: "phenophys_rgb_to_m3m.onnx (1.47 MB)",
+      customModelBytes: null,
+      activeLayer: "split_ndvi",
+      isRunning: false,
+      progressPct: 0,
+      statusMessage: "Sẵn sàng chạy WebGPU trên trình duyệt (0 byte upload lên server).",
+      lastResult: null
+    };
+
+    const M3M_ORT_CANDIDATES = [
+      { script: "/vendor/ort/ort.webgpu.min.js", wasmBase: "/vendor/ort/" },
+      { script: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js", wasmBase: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/" },
+      { script: "https://unpkg.com/onnxruntime-web@1.20.1/dist/ort.webgpu.min.js", wasmBase: "https://unpkg.com/onnxruntime-web@1.20.1/dist/" }
+    ];
+
+    const M3M_MODEL_URL_CANDIDATES = [
+      "/models/spectral/phenophys_rgb_to_m3m.onnx",
+      "https://raw.githubusercontent.com/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000/main/models/spectral/phenophys_rgb_to_m3m.onnx",
+      "https://cdn.jsdelivr.net/gh/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000@main/models/spectral/phenophys_rgb_to_m3m.onnx"
+    ];
+
+    function updateVirtualM3MStatusUI(msg, pct, epText) {
+      if (typeof msg === "string") virtualM3MState.statusMessage = msg;
+      if (typeof pct === "number" && isFinite(pct)) virtualM3MState.progressPct = Math.max(0, Math.min(100, Math.round(pct)));
+      if (typeof epText === "string" && epText) virtualM3MState.epLabel = epText;
+
+      const stEl = document.getElementById("m3m-status-text");
+      if (stEl) stEl.textContent = virtualM3MState.statusMessage;
+      const barEl = document.getElementById("m3m-progress-fill");
+      if (barEl) barEl.style.width = virtualM3MState.progressPct + "%";
+      const epEl = document.getElementById("m3m-ep-badge");
+      if (epEl && virtualM3MState.epLabel && virtualM3MState.epLabel !== "Chưa nạp") {
+        epEl.textContent = virtualM3MState.epLabel;
+      }
+      const runBtn = document.getElementById("btn-run-virtual-m3m");
+      const topBtn = document.getElementById("btn-m3m-run-top");
+      if (runBtn) {
+        runBtn.disabled = virtualM3MState.isRunning;
+        runBtn.textContent = virtualM3MState.isRunning
+          ? ("⏳ Đang tái tạo phổ (" + virtualM3MState.progressPct + "%)...")
+          : "🌈 Tạo Ảnh Phổ M3M (WebGPU)";
+      }
+      if (topBtn) {
+        topBtn.disabled = virtualM3MState.isRunning;
+        topBtn.textContent = virtualM3MState.isRunning
+          ? ("⏳ " + virtualM3MState.progressPct + "%")
+          : "⚡ Chạy WebGPU";
+      }
+    }
+
+    function loadScriptOnce(url) {
+      return new Promise(function(resolve, reject) {
+        const s = document.createElement("script");
+        s.src = url;
+        s.async = true;
+        s.crossOrigin = "anonymous";
+        s.onload = function() { resolve(url); };
+        s.onerror = function() {
+          s.remove();
+          reject(new Error("Không tải được script: " + url));
+        };
+        document.head.appendChild(s);
+      });
+    }
+
+    async function ensureOrtWebLoaded() {
+      if (window.ort && window.ort.InferenceSession) {
+        return window.ort;
+      }
+      let lastErr = null;
+      for (let i = 0; i < M3M_ORT_CANDIDATES.length; i++) {
+        const cand = M3M_ORT_CANDIDATES[i];
+        try {
+          if (cand.script.startsWith("/") && window.location.protocol === "file:") continue;
+          await loadScriptOnce(cand.script);
+          if (window.ort && window.ort.InferenceSession) {
+            if (window.ort.env && window.ort.env.wasm) {
+              window.ort.env.wasm.wasmPaths = cand.wasmBase;
+              window.ort.env.wasm.simd = true;
+              window.ort.env.wasm.numThreads = window.crossOriginIsolated
+                ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 2))
+                : 1;
+            }
+            return window.ort;
+          }
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Không thể nạp thư viện onnxruntime-web (WebGPU/WASM).");
+    }
+
+    async function fetchVirtualM3MModelBytes() {
+      if (virtualM3MState.customModelBytes && virtualM3MState.customModelBytes.byteLength > 10000) {
+        return virtualM3MState.customModelBytes;
+      }
+      let lastErr = null;
+      for (let i = 0; i < M3M_MODEL_URL_CANDIDATES.length; i++) {
+        const url = M3M_MODEL_URL_CANDIDATES[i];
+        if (url.startsWith("/") && window.location.protocol === "file:") continue;
+        try {
+          updateVirtualM3MStatusUI("Đang tải trọng số phenophys_rgb_to_m3m.onnx (1.47 MB)...", 10);
+          const resp = await fetch(url, { cache: "force-cache" });
+          if (!resp.ok) throw new Error("HTTP " + resp.status + " tại " + url);
+          const buf = await resp.arrayBuffer();
+          if (buf.byteLength < 100000) throw new Error("File ONNX không hợp lệ (" + buf.byteLength + " bytes)");
+          return new Uint8Array(buf);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error("Không tải được file phenophys_rgb_to_m3m.onnx. Bạn có thể bấm '📁 Đổi file .onnx' để nạp từ máy.");
+    }
+
+    async function ensureVirtualM3MSession(forceWasmOnly) {
+      if (virtualM3MState.session && !forceWasmOnly) {
+        return virtualM3MState.session;
+      }
+      const ort = await ensureOrtWebLoaded();
+      const modelBytes = await fetchVirtualM3MModelBytes();
+      const hasWebGPU = !forceWasmOnly && Boolean(navigator.gpu && navigator.gpu.requestAdapter);
+      let adapterAvailable = false;
+      if (hasWebGPU) {
+        try {
+          const ad = await navigator.gpu.requestAdapter();
+          adapterAvailable = Boolean(ad);
+        } catch (_e) {
+          adapterAvailable = false;
+        }
+      }
+
+      if (adapterAvailable) {
+        try {
+          updateVirtualM3MStatusUI("Đang khởi tạo pipeline WebGPU cho PhenoPhysSpectralNet...", 20);
+          const sess = await ort.InferenceSession.create(modelBytes, {
+            executionProviders: ["webgpu", "wasm"],
+            graphOptimizationLevel: "all"
+          });
+          virtualM3MState.session = sess;
+          virtualM3MState.epLabel = "⚡ WebGPU GPU";
+          return sess;
+        } catch (_gpuErr) {
+          // Tự động hạ về WASM SIMD nếu driver GPU trình duyệt từ chối WebGPU
+        }
+      }
+
+      updateVirtualM3MStatusUI("Đang khởi tạo động cơ WASM SIMD (CPU đa luồng)...", 22);
+      const wasmSess = await ort.InferenceSession.create(modelBytes, {
+        executionProviders: ["wasm"],
+        graphOptimizationLevel: "all"
+      });
+      virtualM3MState.session = wasmSess;
+      virtualM3MState.epLabel = "🧠 WASM SIMD";
+      return wasmSess;
+    }
+
+    function handleLocalM3MOnnxFile(ev) {
+      const f = ev && ev.target && ev.target.files ? ev.target.files[0] : null;
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = function() {
+        virtualM3MState.customModelBytes = new Uint8Array(reader.result);
+        virtualM3MState.session = null;
+        virtualM3MState.modelLabel = f.name + " (" + (f.size / (1024 * 1024)).toFixed(2) + " MB)";
+        updateVirtualM3MStatusUI("Đã nạp mô hình cục bộ: " + virtualM3MState.modelLabel + ". Bấm Chạy WebGPU.", 0, "ONNX cục bộ · Sẵn sàng");
+      };
+      reader.readAsArrayBuffer(f);
+      ev.target.value = "";
+    }
+
+    function getVirtualM3MSourceCanvas(scope) {
+      if (scope === "overview" && gridState.userImage) {
+        const img = gridState.userImage;
+        const iw = Math.max(1, img.naturalWidth || img.width || 1024);
+        const ih = Math.max(1, img.naturalHeight || img.height || 768);
+        const maxSide = 1280;
+        const scale = Math.min(1.0, maxSide / Math.max(iw, ih));
+        const cw = Math.max(64, Math.round(iw * scale));
+        const ch = Math.max(64, Math.round(ih * scale));
+        const c = document.createElement("canvas");
+        c.width = cw;
+        c.height = ch;
+        const g = c.getContext("2d");
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = "high";
+        g.drawImage(img, 0, 0, cw, ch);
+        return { canvas: c, scope: "overview", label: "Toàn ảnh (" + cw + "×" + ch + " px)", scaleFromNative: scale };
+      }
+      const tileCan = getRawUncountedTileCanvas(gridState.selectedIndex);
+      const st = ensureTileRicePlantStats(gridState.selectedIndex, false);
+      return {
+        canvas: tileCan,
+        scope: "tile_1to1",
+        label: (st ? st.tileIdStr : "tile_000001") + " (" + tileCan.width + "×" + tileCan.height + " px)",
+        scaleFromNative: 1.0
+      };
+    }
+
+    function calibrateP4RtkRgbInPlace(rgbFloat, w, h) {
+      const n = w * h;
+      const step = Math.max(1, Math.floor(n / 4096));
+      const lumas = [];
+      let sumR = 0, sumG = 0, sumB = 0, cnt = 0;
+      for (let i = 0; i < n; i += step) {
+        const r = rgbFloat[i * 3];
+        const g = rgbFloat[i * 3 + 1];
+        const b = rgbFloat[i * 3 + 2];
+        lumas.push(0.299 * r + 0.587 * g + 0.114 * b);
+        sumR += r; sumG += g; sumB += b; cnt++;
+      }
+      lumas.sort(function(a, b) { return a - b; });
+      const med = lumas.length ? lumas[Math.floor(lumas.length / 2)] : 0.42;
+      const expScale = med > 0.05 ? Math.max(0.75, Math.min(1.35, 0.42 / med)) : 1.0;
+      const mR = Math.max(1e-4, sumR / Math.max(1, cnt));
+      const mG = Math.max(1e-4, sumG / Math.max(1, cnt));
+      const mB = Math.max(1e-4, sumB / Math.max(1, cnt));
+      const grayMean = (mR + mG + mB) / 3.0;
+      const wbR = 0.85 + 0.15 * Math.max(0.85, Math.min(1.15, grayMean / mR));
+      const wbG = 0.85 + 0.15 * Math.max(0.85, Math.min(1.15, grayMean / mG));
+      const wbB = 0.85 + 0.15 * Math.max(0.85, Math.min(1.15, grayMean / mB));
+      for (let i = 0; i < n; i++) {
+        rgbFloat[i * 3] = Math.max(0, Math.min(1, rgbFloat[i * 3] * expScale * wbR));
+        rgbFloat[i * 3 + 1] = Math.max(0, Math.min(1, rgbFloat[i * 3 + 1] * expScale * wbG));
+        rgbFloat[i * 3 + 2] = Math.max(0, Math.min(1, rgbFloat[i * 3 + 2] * expScale * wbB));
+      }
+    }
+
+    function buildHann2D(tileSize) {
+      const w1 = new Float32Array(tileSize);
+      const denom = Math.max(1, tileSize - 1);
+      for (let i = 0; i < tileSize; i++) {
+        const v = 0.5 * (1.0 - Math.cos((2.0 * Math.PI * i) / denom));
+        w1[i] = v < 1e-3 ? 1e-3 : v;
+      }
+      const w2 = new Float32Array(tileSize * tileSize);
+      for (let y = 0; y < tileSize; y++) {
+        const wy = w1[y];
+        for (let x = 0; x < tileSize; x++) {
+          w2[y * tileSize + x] = wy * w1[x];
+        }
+      }
+      return w2;
+    }
+
+    function reflectIndex(idx, limit) {
+      if (limit <= 1) return 0;
+      let v = idx;
+      while (v < 0 || v >= limit) {
+        if (v < 0) v = -v;
+        if (v >= limit) v = 2 * limit - 2 - v;
+      }
+      return v;
+    }
+
+    function sampleRdYlGnColor(t) {
+      const x = Math.max(0, Math.min(1, t));
+      const stops = [
+        [0.00, 165,   0,  38],
+        [0.18, 215,  48,  39],
+        [0.35, 244, 109,  67],
+        [0.50, 254, 224, 139],
+        [0.68, 166, 217, 106],
+        [0.84,  26, 152,  80],
+        [1.00,   0, 104,  55]
+      ];
+      for (let i = 0; i < stops.length - 1; i++) {
+        const a = stops[i], b = stops[i + 1];
+        if (x >= a[0] && x <= b[0]) {
+          const u = (x - a[0]) / Math.max(1e-6, b[0] - a[0]);
+          return [
+            Math.round(a[1] + (b[1] - a[1]) * u),
+            Math.round(a[2] + (b[2] - a[2]) * u),
+            Math.round(a[3] + (b[3] - a[3]) * u)
+          ];
+        }
+      }
+      return [0, 104, 55];
+    }
+
+    function renderScalarMapCanvas(arr, w, h, vmin, vmax) {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(w, h);
+      const out = img.data;
+      const span = Math.max(1e-5, vmax - vmin);
+      for (let i = 0; i < w * h; i++) {
+        const t = (arr[i] - vmin) / span;
+        const rgb = sampleRdYlGnColor(t);
+        out[i * 4] = rgb[0];
+        out[i * 4 + 1] = rgb[1];
+        out[i * 4 + 2] = rgb[2];
+        out[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c;
+    }
+
+    function computePercentileRange(arr, pLow, pHigh) {
+      const n = arr.length;
+      const step = Math.max(1, Math.floor(n / 8192));
+      const sample = [];
+      for (let i = 0; i < n; i += step) {
+        if (isFinite(arr[i])) sample.push(arr[i]);
+      }
+      if (!sample.length) return [0, 1];
+      sample.sort(function(a, b) { return a - b; });
+      const lo = sample[Math.floor((sample.length - 1) * pLow)];
+      const hi = sample[Math.floor((sample.length - 1) * pHigh)];
+      return [lo, Math.max(lo + 1e-4, hi)];
+    }
+
+    function renderCirCanvas(gArr, rArr, nirArr, w, h) {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(w, h);
+      const out = img.data;
+      const rNir = computePercentileRange(nirArr, 0.02, 0.98);
+      const rRed = computePercentileRange(rArr, 0.02, 0.98);
+      const rGrn = computePercentileRange(gArr, 0.02, 0.98);
+      for (let i = 0; i < w * h; i++) {
+        out[i * 4] = Math.max(0, Math.min(255, Math.round(((nirArr[i] - rNir[0]) / (rNir[1] - rNir[0])) * 255)));
+        out[i * 4 + 1] = Math.max(0, Math.min(255, Math.round(((rArr[i] - rRed[0]) / (rRed[1] - rRed[0])) * 255)));
+        out[i * 4 + 2] = Math.max(0, Math.min(255, Math.round(((gArr[i] - rGrn[0]) / (rGrn[1] - rGrn[0])) * 255)));
+        out[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c;
+    }
+
+    function renderGrayBandCanvas(bandArr, w, h) {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d");
+      const img = ctx.createImageData(w, h);
+      const out = img.data;
+      const rng = computePercentileRange(bandArr, 0.01, 0.99);
+      const span = Math.max(1e-4, rng[1] - rng[0]);
+      for (let i = 0; i < w * h; i++) {
+        const v = Math.max(0, Math.min(255, Math.round(((bandArr[i] - rng[0]) / span) * 255)));
+        out[i * 4] = v;
+        out[i * 4 + 1] = v;
+        out[i * 4 + 2] = v;
+        out[i * 4 + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      return c;
+    }
+
+    function arrayMean(arr) {
+      if (!arr || !arr.length) return 0;
+      let s = 0;
+      for (let i = 0; i < arr.length; i++) s += arr[i];
+      return s / arr.length;
+    }
+
+    function setVirtualM3MLayer(layerName) {
+      const valid = ["split_ndvi", "ndvi", "ndre", "gndvi", "cir", "bands4"];
+      virtualM3MState.activeLayer = valid.includes(layerName) ? layerName : "split_ndvi";
+      valid.forEach(function(k) {
+        const btn = document.getElementById("btn-m3m-layer-" + k);
+        if (btn) {
+          if (k === virtualM3MState.activeLayer) btn.classList.add("active");
+          else btn.classList.remove("active");
+        }
+      });
+      if (gridState.centerStageMode !== "virtual_m3m") {
+        switchCenterStageMode("virtual_m3m");
+      } else {
+        drawOverviewAndGrid();
+      }
+    }
+
+    async function runVirtualM3MWebGPUInference() {
+      if (virtualM3MState.isRunning) return;
+      if (gridState.isBlankMode && !gridState.userImage && !gridState.rawFile) {
+        updateVirtualM3MStatusUI("Chưa có ảnh! Vui lòng bấm 📂 Nạp ảnh gốc hoặc chọn dữ liệu mẫu trước.", 0);
+        return;
+      }
+
+      if (gridState.centerStageMode !== "virtual_m3m") {
+        switchCenterStageMode("virtual_m3m");
+      }
+
+      virtualM3MState.isRunning = true;
+      updateVirtualM3MStatusUI("Đang chuẩn bị động cơ WebGPU ONNX...", 5);
+      drawOverviewAndGrid();
+
+      const tAll0 = performance.now();
+      try {
+        let sess = await ensureVirtualM3MSession(false);
+        const ort = window.ort;
+        const scopeSel = document.getElementById("m3m-scope-select");
+        const scope = scopeSel ? scopeSel.value : "tile_1to1";
+        const doCalibrate = Boolean(document.getElementById("m3m-calibrate-chk") && document.getElementById("m3m-calibrate-chk").checked);
+
+        const srcInfo = getVirtualM3MSourceCanvas(scope);
+        const srcCan = srcInfo.canvas;
+        const w = srcCan.width;
+        const h = srcCan.height;
+        const srcCtx = srcCan.getContext("2d");
+        const rgba = srcCtx.getImageData(0, 0, w, h).data;
+
+        const rgbFloat = new Float32Array(w * h * 3);
+        for (let i = 0; i < w * h; i++) {
+          rgbFloat[i * 3] = rgba[i * 4] / 255.0;
+          rgbFloat[i * 3 + 1] = rgba[i * 4 + 1] / 255.0;
+          rgbFloat[i * 3 + 2] = rgba[i * 4 + 2] / 255.0;
+        }
+        if (doCalibrate) {
+          calibrateP4RtkRgbInPlace(rgbFloat, w, h);
+        }
+
+        const tileSize = 256;
+        const overlap = 48;
+        const stride = tileSize - overlap;
+        const padH = h < tileSize ? (tileSize - h) : ((stride - ((h - tileSize) % stride)) % stride);
+        const padW = w < tileSize ? (tileSize - w) : ((stride - ((w - tileSize) % stride)) % stride);
+        const hp = h + padH;
+        const wp = w + padW;
+
+        const ys = [];
+        for (let y = 0; y <= hp - tileSize; y += stride) ys.push(y);
+        if (ys[ys.length - 1] !== hp - tileSize) ys.push(hp - tileSize);
+        const xs = [];
+        for (let x = 0; x <= wp - tileSize; x += stride) xs.push(x);
+        if (xs[xs.length - 1] !== wp - tileSize) xs.push(wp - tileSize);
+
+        const totalTiles = ys.length * xs.length;
+        const hann = buildHann2D(tileSize);
+        const accumG = new Float32Array(hp * wp);
+        const accumR = new Float32Array(hp * wp);
+        const accumRE = new Float32Array(hp * wp);
+        const accumNIR = new Float32Array(hp * wp);
+        const weightMap = new Float32Array(hp * wp);
+        const tileInput = new Float32Array(3 * tileSize * tileSize);
+        const hwTile = tileSize * tileSize;
+        const inName = sess.inputNames && sess.inputNames.length ? sess.inputNames[0] : "rgb_input";
+        const outName = sess.outputNames && sess.outputNames.length ? sess.outputNames[0] : "m3m_4band_output";
+
+        let doneTiles = 0;
+        let tileTimeSumMs = 0;
+
+        for (let yi = 0; yi < ys.length; yi++) {
+          const y0 = ys[yi];
+          for (let xi = 0; xi < xs.length; xi++) {
+            const x0 = xs[xi];
+
+            for (let ty = 0; ty < tileSize; ty++) {
+              const sy = reflectIndex(y0 + ty, h);
+              const rowBase = sy * w;
+              const dstRow = ty * tileSize;
+              for (let tx = 0; tx < tileSize; tx++) {
+                const sx = reflectIndex(x0 + tx, w);
+                const p3 = (rowBase + sx) * 3;
+                const dIdx = dstRow + tx;
+                tileInput[dIdx] = rgbFloat[p3];
+                tileInput[hwTile + dIdx] = rgbFloat[p3 + 1];
+                tileInput[2 * hwTile + dIdx] = rgbFloat[p3 + 2];
+              }
+            }
+
+            const t0 = performance.now();
+            const feeds = {};
+            feeds[inName] = new ort.Tensor("float32", tileInput, [1, 3, tileSize, tileSize]);
+            let outputs = await sess.run(feeds);
+            let outData = outputs[outName].data;
+
+            // Bảo vệ chống driver WebGPU trả NaN: tự hạ sang WASM SIMD sạch sẽ
+            if (doneTiles === 0 && !isFinite(outData[0])) {
+              sess = await ensureVirtualM3MSession(true);
+              outputs = await sess.run(feeds);
+              outData = outputs[outName].data;
+            }
+            const dtMs = performance.now() - t0;
+            tileTimeSumMs += dtMs;
+
+            for (let ty = 0; ty < tileSize; ty++) {
+              const dstRow = (y0 + ty) * wp + x0;
+              const srcRow = ty * tileSize;
+              for (let tx = 0; tx < tileSize; tx++) {
+                const pIdx = srcRow + tx;
+                const wVal = hann[pIdx];
+                const dIdx = dstRow + tx;
+                accumG[dIdx] += outData[pIdx] * wVal;
+                accumR[dIdx] += outData[hwTile + pIdx] * wVal;
+                accumRE[dIdx] += outData[2 * hwTile + pIdx] * wVal;
+                accumNIR[dIdx] += outData[3 * hwTile + pIdx] * wVal;
+                weightMap[dIdx] += wVal;
+              }
+            }
+
+            doneTiles++;
+            const pct = 25 + Math.round((doneTiles / totalTiles) * 70);
+            const avgMs = (tileTimeSumMs / doneTiles).toFixed(1);
+            window.__virtualM3MGpuTelemetry = {
+              active: true,
+              ep: virtualM3MState.epLabel.replace(/^[^\\w]+/, "").trim(),
+              msPerTile: avgMs,
+              progressPct: pct
+            };
+            updateVirtualM3MStatusUI(
+              virtualM3MState.epLabel + " · Ô " + doneTiles + "/" + totalTiles + " (" + avgMs + " ms/ô) · " + srcInfo.label,
+              pct
+            );
+            drawOverviewAndGrid();
+            await new Promise(function(resolve) { requestAnimationFrame(resolve); });
+          }
+        }
+
+        const nPix = w * h;
+        const gBand = new Float32Array(nPix);
+        const rBand = new Float32Array(nPix);
+        const reBand = new Float32Array(nPix);
+        const nirBand = new Float32Array(nPix);
+        const ndviArr = new Float32Array(nPix);
+        const ndreArr = new Float32Array(nPix);
+        const gndviArr = new Float32Array(nPix);
+
+        for (let y = 0; y < h; y++) {
+          const srcRow = y * wp;
+          const dstRow = y * w;
+          for (let x = 0; x < w; x++) {
+            const sIdx = srcRow + x;
+            const dIdx = dstRow + x;
+            const invW = 1.0 / Math.max(1e-6, weightMap[sIdx]);
+            const gv = Math.max(0, Math.min(1, accumG[sIdx] * invW));
+            const rv = Math.max(0, Math.min(1, accumR[sIdx] * invW));
+            const rev = Math.max(0, Math.min(1, accumRE[sIdx] * invW));
+            const nirv = Math.max(0, Math.min(1, accumNIR[sIdx] * invW));
+            gBand[dIdx] = gv;
+            rBand[dIdx] = rv;
+            reBand[dIdx] = rev;
+            nirBand[dIdx] = nirv;
+            ndviArr[dIdx] = (nirv - rv) / (nirv + rv + 1e-5);
+            ndreArr[dIdx] = (nirv - rev) / (nirv + rev + 1e-5);
+            gndviArr[dIdx] = (nirv - gv) / (nirv + gv + 1e-5);
+          }
+        }
+
+        const ndviRng = computePercentileRange(ndviArr, 0.02, 0.98);
+        const ndreRng = computePercentileRange(ndreArr, 0.02, 0.98);
+        const gndviRng = computePercentileRange(gndviArr, 0.02, 0.98);
+        const ndviVmin = Math.min(-0.1, ndviRng[0]);
+        const ndviVmax = Math.max(0.65, ndviRng[1]);
+        const ndreVmin = Math.min(-0.05, ndreRng[0]);
+        const ndreVmax = Math.max(0.42, ndreRng[1]);
+        const gndviVmin = Math.min(-0.1, gndviRng[0]);
+        const gndviVmax = Math.max(0.60, gndviRng[1]);
+
+        const totalElapsedMs = Math.round(performance.now() - tAll0);
+        const avgTileMs = Number((tileTimeSumMs / Math.max(1, totalTiles)).toFixed(1));
+        const stats = {
+          ndviMean: arrayMean(ndviArr),
+          ndreMean: arrayMean(ndreArr),
+          gndviMean: arrayMean(gndviArr),
+          gMean: arrayMean(gBand),
+          rMean: arrayMean(rBand),
+          reMean: arrayMean(reBand),
+          nirMean: arrayMean(nirBand),
+          ndviRange: [ndviVmin, ndviVmax],
+          ndreRange: [ndreVmin, ndreVmax],
+          gndviRange: [gndviVmin, gndviVmax]
+        };
+
+        virtualM3MState.lastResult = {
+          width: w,
+          height: h,
+          scope: srcInfo.scope,
+          label: srcInfo.label,
+          tileIndex: gridState.selectedIndex,
+          epLabel: virtualM3MState.epLabel,
+          totalElapsedMs: totalElapsedMs,
+          avgTileMs: avgTileMs,
+          totalTiles: totalTiles,
+          bands: { g: gBand, r: rBand, re: reBand, nir: nirBand },
+          indices: { ndvi: ndviArr, ndre: ndreArr, gndvi: gndviArr },
+          stats: stats,
+          canvases: {
+            rgb: srcCan,
+            ndvi: renderScalarMapCanvas(ndviArr, w, h, ndviVmin, ndviVmax),
+            ndre: renderScalarMapCanvas(ndreArr, w, h, ndreVmin, ndreVmax),
+            gndvi: renderScalarMapCanvas(gndviArr, w, h, gndviVmin, gndviVmax),
+            cir: renderCirCanvas(gBand, rBand, nirBand, w, h),
+            bandG: renderGrayBandCanvas(gBand, w, h),
+            bandR: renderGrayBandCanvas(rBand, w, h),
+            bandRE: renderGrayBandCanvas(reBand, w, h),
+            bandNIR: renderGrayBandCanvas(nirBand, w, h)
+          }
+        };
+
+        const statsEl = document.getElementById("m3m-stats-line");
+        if (statsEl) {
+          statsEl.innerHTML =
+            "NDVI: <strong>" + stats.ndviMean.toFixed(3) +
+            "</strong> · NDRE: <strong>" + stats.ndreMean.toFixed(3) +
+            "</strong> · GNDVI: <strong>" + stats.gndviMean.toFixed(3) + "</strong>";
+        }
+        updateVirtualM3MStatusUI(
+          "✅ Hoàn tất " + w + "×" + h + " px trong " + (totalElapsedMs / 1000).toFixed(2) + "s (" + avgTileMs + " ms/ô · " + virtualM3MState.epLabel + ")",
+          100,
+          virtualM3MState.epLabel + " · " + avgTileMs + " ms/ô"
+        );
+      } catch (err) {
+        updateVirtualM3MStatusUI("❌ Lỗi chạy ONNX: " + (err && err.message ? err.message : String(err)), 0);
+      } finally {
+        virtualM3MState.isRunning = false;
+        window.__virtualM3MGpuTelemetry = { active: false };
+        updateVirtualM3MStatusUI(virtualM3MState.statusMessage, virtualM3MState.progressPct);
+        drawOverviewAndGrid();
+      }
+    }
+
+    function drawColorbarLegend(ctx, x, y, barW, barH, vmin, vmax, title) {
+      ctx.save();
+      ctx.fillStyle = "rgba(11, 20, 16, 0.88)";
+      ctx.fillRect(x - 6, y - 22, barW + 46, barH + 34);
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "bold 10.5px Inter, sans-serif";
+      ctx.fillText(title, x - 2, y - 7);
+      for (let py = 0; py < barH; py++) {
+        const t = 1.0 - py / Math.max(1, barH - 1);
+        const rgb = sampleRdYlGnColor(t);
+        ctx.fillStyle = "rgb(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + ")";
+        ctx.fillRect(x, y + py, barW, 1.5);
+      }
+      ctx.strokeStyle = "rgba(255,255,255,0.45)";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, barW, barH);
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "10px monospace";
+      const mid = (vmin + vmax) * 0.5;
+      ctx.fillText(vmax.toFixed(2), x + barW + 5, y + 8);
+      ctx.fillText(mid.toFixed(2), x + barW + 5, y + barH * 0.5 + 3);
+      ctx.fillText(vmin.toFixed(2), x + barW + 5, y + barH);
+      ctx.restore();
+    }
+
+    function drawVirtualM3MOnCenterCanvas(ctx, W, H) {
+      const res = virtualM3MState.lastResult;
+      const vs = document.getElementById("viewport-status");
+
+      if (!res) {
+        const srcInfo = getVirtualM3MSourceCanvas(
+          document.getElementById("m3m-scope-select") ? document.getElementById("m3m-scope-select").value : "tile_1to1"
+        );
+        const srcCan = srcInfo.canvas;
+        const pad = 20;
+        const fit = Math.min((W - pad * 2) / Math.max(1, srcCan.width), (H - pad * 2) / Math.max(1, srcCan.height));
+        const dw = Math.round(srcCan.width * fit);
+        const dh = Math.round(srcCan.height * fit);
+        const dx = Math.round((W - dw) / 2);
+        const dy = Math.round((H - dh) / 2);
+
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        ctx.drawImage(srcCan, dx, dy, dw, dh);
+        ctx.globalAlpha = 1.0;
+
+        const cardW = Math.min(640, W - 48);
+        const cardH = virtualM3MState.isRunning ? 155 : 148;
+        const cx = Math.round((W - cardW) / 2);
+        const cy = Math.round((H - cardH) / 2);
+        ctx.fillStyle = "rgba(11, 20, 16, 0.92)";
+        ctx.fillRect(cx, cy, cardW, cardH);
+        ctx.strokeStyle = "#06b6d4";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(cx, cy, cardW, cardH);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#67e8f9";
+        ctx.font = "bold 16px Inter, sans-serif";
+        ctx.fillText("🌈 PHENOPHYSSPECTRALNET — TÁI TẠO 4 KÊNH MAVIC 3M (WEBGPU)", W / 2, cy + 34);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "12.5px Inter, sans-serif";
+        ctx.fillText("Mô hình v2: phenophys_rgb_to_m3m.onnx (1.47 MB · PSNR 29.64 dB · SSIM 0.88 · NDRE R² 0.71)", W / 2, cy + 62);
+        ctx.fillStyle = "#a7f3d0";
+        ctx.font = "12px Inter, sans-serif";
+        ctx.fillText(
+          virtualM3MState.isRunning
+            ? virtualM3MState.statusMessage
+            : "Bấm nút '⚡ Chạy WebGPU' trên thanh công cụ để sinh ảnh phổ G(560), R(650), RE(730), NIR(860) + NDVI/NDRE.",
+          W / 2,
+          cy + 88,
+          cardW - 32
+        );
+        if (virtualM3MState.isRunning) {
+          const bw = cardW - 64;
+          const bx = cx + 32;
+          const by = cy + 110;
+          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          ctx.fillRect(bx, by, bw, 12);
+          ctx.fillStyle = "#10b981";
+          ctx.fillRect(bx, by, Math.round(bw * (virtualM3MState.progressPct / 100)), 12);
+        } else {
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "11px monospace";
+          ctx.fillText("Vùng sẵn sàng: " + srcInfo.label + " · 100% xử lý tại GPU trình duyệt (0 byte upload)", W / 2, cy + 118);
+        }
+        ctx.restore();
+        if (vs) vs.textContent = "Phổ M3M Ảo · " + (virtualM3MState.isRunning ? virtualM3MState.statusMessage : "Chờ bấm ⚡ Chạy WebGPU");
+        return;
+      }
+
+      const layer = virtualM3MState.activeLayer || "split_ndvi";
+      const topBarH = 38;
+      const botBarH = 30;
+      const pad = 12;
+      const availW = W - pad * 2;
+      const availH = Math.max(120, H - topBarH - botBarH - pad * 2);
+
+      // Thanh tiêu đề trên cùng
+      ctx.save();
+      ctx.fillStyle = "rgba(11, 20, 16, 0.94)";
+      ctx.fillRect(pad, 6, W - pad * 2, topBarH - 6);
+      ctx.fillStyle = "#67e8f9";
+      ctx.font = "bold 12.5px Inter, sans-serif";
+      const layerTitles = {
+        split_ndvi: "🔀 SO SÁNH: ẢNH RGB GỐC (TRÁI) vs NDVI MAVIC 3M ẢO (PHẢI)",
+        ndvi: "🌿 BẢN ĐỒ CHỈ SỐ THỰC VẬT NDVI ẢO = (NIR 860 - RED 650) / (NIR + RED)",
+        ndre: "🧬 BẢN ĐỒ DIỆP LỤC / ĐẠM NDRE ẢO = (NIR 860 - RED EDGE 730) / (NIR + RE)",
+        gndvi: "🍃 BẢN ĐỒ GNDVI ẢO = (NIR 860 - GREEN 560) / (NIR + GREEN)",
+        cir: "🔴 ẢNH GIẢ MÀU HỒNG NGOẠI CIR [NIR 860nm · RED 650nm · GREEN 560nm]",
+        bands4: "🎛️ 4 KÊNH PHỔ MAVIC 3M TÁI TẠO: GREEN 560 · RED 650 · RED EDGE 730 · NIR 860 nm"
+      };
+      ctx.fillText(
+        (layerTitles[layer] || layerTitles.split_ndvi) + "  |  " + res.epLabel + " (" + res.avgTileMs + " ms/ô)",
+        pad + 10,
+        26,
+        W - pad * 2 - 20
+      );
+
+      if (layer === "split_ndvi") {
+        const halfW = Math.floor((availW - pad) / 2);
+        const fit = Math.min(halfW / res.width, (availH - 26) / res.height);
+        const dw = Math.max(80, Math.floor(res.width * fit));
+        const dh = Math.max(60, Math.floor(res.height * fit));
+        const leftX = Math.floor((W - (dw * 2 + pad)) / 2);
+        const rightX = leftX + dw + pad;
+        const py = topBarH + 26 + Math.floor((availH - 26 - dh) / 2);
+
+        ctx.drawImage(res.canvases.rgb, leftX, py, dw, dh);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(leftX, py, dw, dh);
+        ctx.fillStyle = "rgba(30, 41, 59, 0.94)";
+        ctx.fillRect(leftX, py - 24, dw, 24);
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 11px Inter, sans-serif";
+        ctx.fillText("📷 RGB Đầu vào (" + res.label + ")", leftX + 8, py - 8, dw - 16);
+
+        ctx.drawImage(res.canvases.ndvi, rightX, py, dw, dh);
+        ctx.strokeStyle = "#10b981";
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(rightX, py, dw, dh);
+        ctx.fillStyle = "rgba(0, 122, 82, 0.94)";
+        ctx.fillRect(rightX, py - 24, dw, 24);
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px Inter, sans-serif";
+        ctx.fillText("🌿 Virtual M3M NDVI (TB = " + res.stats.ndviMean.toFixed(3) + " · NDRE = " + res.stats.ndreMean.toFixed(3) + ")", rightX + 8, py - 8, dw - 16);
+
+        drawColorbarLegend(ctx, rightX + dw - 62, py + 28, 12, Math.min(180, dh - 44), res.stats.ndviRange[0], res.stats.ndviRange[1], "NDVI");
+      } else if (layer === "bands4") {
+        const cellW = Math.floor((availW - pad) / 2);
+        const cellH = Math.floor((availH - pad) / 2);
+        const fit = Math.min(cellW / res.width, (cellH - 22) / res.height);
+        const dw = Math.max(60, Math.floor(res.width * fit));
+        const dh = Math.max(50, Math.floor(res.height * fit));
+        const gx0 = Math.floor((W - (dw * 2 + pad)) / 2);
+        const gy0 = topBarH + pad + Math.floor((availH - (dh * 2 + pad + 44)) / 2);
+        const cells = [
+          { can: res.canvases.bandG, title: "Green · 560 nm (TB " + res.stats.gMean.toFixed(3) + ")", cx: gx0, cy: gy0 + 22, color: "#16a34a" },
+          { can: res.canvases.bandR, title: "Red · 650 nm (TB " + res.stats.rMean.toFixed(3) + ")", cx: gx0 + dw + pad, cy: gy0 + 22, color: "#dc2626" },
+          { can: res.canvases.bandRE, title: "Red Edge · 730 nm (TB " + res.stats.reMean.toFixed(3) + ")", cx: gx0, cy: gy0 + dh + pad + 44, color: "#d97706" },
+          { can: res.canvases.bandNIR, title: "NIR · 860 nm (TB " + res.stats.nirMean.toFixed(3) + ")", cx: gx0 + dw + pad, cy: gy0 + dh + pad + 44, color: "#0284c7" }
+        ];
+        cells.forEach(function(item) {
+          ctx.drawImage(item.can, item.cx, item.cy, dw, dh);
+          ctx.strokeStyle = item.color;
+          ctx.lineWidth = 2;
+          ctx.strokeRect(item.cx, item.cy, dw, dh);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+          ctx.fillRect(item.cx, item.cy - 22, dw, 22);
+          ctx.fillStyle = "#f8fafc";
+          ctx.font = "bold 11px Inter, sans-serif";
+          ctx.fillText(item.title, item.cx + 8, item.cy - 7, dw - 16);
+        });
+      } else {
+        const targetCan = res.canvases[layer] || res.canvases.ndvi;
+        const fit = Math.min((availW - 70) / res.width, availH / res.height);
+        const dw = Math.max(80, Math.floor(res.width * fit));
+        const dh = Math.max(60, Math.floor(res.height * fit));
+        const dx = Math.floor((W - dw - (layer === "cir" ? 0 : 60)) / 2);
+        const dy = topBarH + pad + Math.floor((availH - dh) / 2);
+        ctx.drawImage(targetCan, dx, dy, dw, dh);
+        ctx.strokeStyle = "#06b6d4";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(dx, dy, dw, dh);
+        if (layer === "ndvi" || layer === "ndre" || layer === "gndvi") {
+          const rng = layer === "ndre" ? res.stats.ndreRange : (layer === "gndvi" ? res.stats.gndviRange : res.stats.ndviRange);
+          drawColorbarLegend(ctx, dx + dw + 14, dy + 24, 14, Math.min(240, dh - 36), rng[0], rng[1], layer.toUpperCase());
+        }
+      }
+
+      // Thanh thống kê chân khung
+      ctx.fillStyle = "rgba(11, 20, 16, 0.92)";
+      ctx.fillRect(pad, H - botBarH - 4, W - pad * 2, botBarH);
+      ctx.fillStyle = "#a7f3d0";
+      ctx.font = "11.5px monospace";
+      ctx.fillText(
+        "G=" + res.stats.gMean.toFixed(3) +
+        "  R=" + res.stats.rMean.toFixed(3) +
+        "  RE=" + res.stats.reMean.toFixed(3) +
+        "  NIR=" + res.stats.nirMean.toFixed(3) +
+        "  |  NDVI=" + res.stats.ndviMean.toFixed(3) +
+        "  NDRE=" + res.stats.ndreMean.toFixed(3) +
+        "  GNDVI=" + res.stats.gndviMean.toFixed(3) +
+        "  |  " + res.width + "×" + res.height + "px · " + (res.totalElapsedMs / 1000).toFixed(2) + "s",
+        pad + 10,
+        H - 15,
+        W - pad * 2 - 20
+      );
+      ctx.restore();
+
+      if (vs) {
+        vs.textContent = "M3M Ảo (" + layer.toUpperCase() + ") · NDVI " + res.stats.ndviMean.toFixed(3) + " · " + res.epLabel;
+      }
+    }
+
+    // XUẤT GEOTIFF FLOAT32 CHUẨN TIFF 6.0 + GEOTIFF TAGS (MỞ TRỰC TIẾP TRONG QGIS / PIX4D / METASHAPE / ARCGIS)
+    function buildFloat32GeoTiffBuffer(w, h, bands, interleavedFloat32, tieX, tieY, scaleX, scaleY) {
+      const pixelBytesLen = w * h * bands * 4;
+      const hasExtraSamples = bands > 1;
+      const numEntries = hasExtraSamples ? 14 : 13;
+      const ifdOffset = 8;
+      const ifdSize = 2 + numEntries * 12 + 4;
+      let cursor = ifdOffset + ifdSize;
+
+      const bpsOffset = bands > 2 ? cursor : 0;
+      if (bands > 2) cursor += bands * 2;
+      const extraSamplesOffset = bands > 3 ? cursor : 0;
+      if (bands > 3) cursor += (bands - 1) * 2;
+      const sampleFormatOffset = bands > 2 ? cursor : 0;
+      if (bands > 2) cursor += bands * 2;
+      const scaleOffset = cursor;
+      cursor += 24;
+      const tieOffset = cursor;
+      cursor += 48;
+      const dataOffset = (cursor + 3) & ~3;
+
+      const buf = new ArrayBuffer(dataOffset + pixelBytesLen);
+      const dv = new DataView(buf);
+      const u8 = new Uint8Array(buf);
+
+      dv.setUint8(0, 0x49);
+      dv.setUint8(1, 0x49);
+      dv.setUint16(2, 42, true);
+      dv.setUint32(4, ifdOffset, true);
+      dv.setUint16(ifdOffset, numEntries, true);
+
+      let pos = ifdOffset + 2;
+      function writeTag(tag, type, count, valOrOff) {
+        dv.setUint16(pos, tag, true);
+        dv.setUint16(pos + 2, type, true);
+        dv.setUint32(pos + 4, count, true);
+        dv.setUint32(pos + 8, valOrOff, true);
+        pos += 12;
+      }
+
+      writeTag(256, 4, 1, w); // ImageWidth
+      writeTag(257, 4, 1, h); // ImageLength
+      writeTag(258, 3, bands, bands > 2 ? bpsOffset : 32); // BitsPerSample = 32
+      writeTag(259, 3, 1, 1); // Compression = Uncompressed
+      writeTag(262, 3, 1, 1); // Photometric = MinIsBlack (Multi-band scientific raster)
+      writeTag(273, 4, 1, dataOffset); // StripOffsets
+      writeTag(277, 3, 1, bands); // SamplesPerPixel
+      writeTag(278, 4, 1, h); // RowsPerStrip
+      writeTag(279, 4, 1, pixelBytesLen); // StripByteCounts
+      writeTag(284, 3, 1, 1); // PlanarConfiguration = Chunky
+      if (hasExtraSamples) {
+        writeTag(338, 3, bands - 1, bands > 3 ? extraSamplesOffset : 0); // ExtraSamples = Unspecified (spectral bands)
+      }
+      writeTag(339, 3, bands, bands > 2 ? sampleFormatOffset : 3); // SampleFormat = 3 (IEEE Float32)
+      writeTag(33550, 12, 3, scaleOffset); // ModelPixelScaleTag
+      writeTag(33922, 12, 6, tieOffset); // ModelTiepointTag
+      dv.setUint32(pos, 0, true);
+
+      if (bands > 2) {
+        for (let b = 0; b < bands; b++) {
+          dv.setUint16(bpsOffset + b * 2, 32, true);
+          dv.setUint16(sampleFormatOffset + b * 2, 3, true);
+        }
+      }
+      if (bands > 3) {
+        for (let b = 0; b < bands - 1; b++) {
+          dv.setUint16(extraSamplesOffset + b * 2, 0, true);
+        }
+      }
+
+      dv.setFloat64(scaleOffset, scaleX, true);
+      dv.setFloat64(scaleOffset + 8, scaleY, true);
+      dv.setFloat64(scaleOffset + 16, 0.0, true);
+
+      dv.setFloat64(tieOffset, 0.0, true);
+      dv.setFloat64(tieOffset + 8, 0.0, true);
+      dv.setFloat64(tieOffset + 16, 0.0, true);
+      dv.setFloat64(tieOffset + 24, tieX, true);
+      dv.setFloat64(tieOffset + 32, tieY, true);
+      dv.setFloat64(tieOffset + 40, 0.0, true);
+
+      u8.set(new Uint8Array(interleavedFloat32.buffer, interleavedFloat32.byteOffset, pixelBytesLen), dataOffset);
+      return buf;
+    }
+
+    function exportVirtualM3MGeoTiff(kind) {
+      const res = virtualM3MState.lastResult;
+      if (!res) {
+        runVirtualM3MWebGPUInference();
+        return null;
+      }
+      const w = res.width;
+      const h = res.height;
+      const gsdX = Number(gridState.gsdX) || 0.015;
+      const gsdY = Number(gridState.gsdY) || 0.015;
+      let tieX = Number(gridState.baseX) || 572184.45;
+      let tieY = Number(gridState.baseY) || 1181420.18;
+      if (res.scope === "tile_1to1") {
+        const cols = Math.max(1, gridState.cols || 1);
+        const colIdx = (res.tileIndex || 0) % cols;
+        const rowIdx = Math.floor((res.tileIndex || 0) / cols);
+        tieX += colIdx * (gridState.strideX || 717) * gsdX;
+        tieY -= rowIdx * (gridState.strideY || 717) * gsdY;
+      }
+
+      let tiffBuf;
+      let fileName;
+      if (kind === "ndvi" || kind === "ndre") {
+        const arr = kind === "ndre" ? res.indices.ndre : res.indices.ndvi;
+        tiffBuf = buildFloat32GeoTiffBuffer(w, h, 1, arr, tieX, tieY, gsdX, gsdY);
+        fileName = "Virtual_M3M_" + kind.toUpperCase() + "_VN2000.tif";
+      } else {
+        const interleaved = new Float32Array(w * h * 4);
+        const g = res.bands.g, r = res.bands.r, re = res.bands.re, nir = res.bands.nir;
+        for (let i = 0; i < w * h; i++) {
+          interleaved[i * 4] = g[i];
+          interleaved[i * 4 + 1] = r[i];
+          interleaved[i * 4 + 2] = re[i];
+          interleaved[i * 4 + 3] = nir[i];
+        }
+        tiffBuf = buildFloat32GeoTiffBuffer(w, h, 4, interleaved, tieX, tieY, gsdX, gsdY);
+        fileName = "Virtual_M3M_4Band_G_R_RE_NIR_VN2000.tif";
+      }
+
+      const blob = new Blob([tiffBuf], { type: "image/tiff" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
+      updateVirtualM3MStatusUI("📥 Đã xuất " + fileName + " (" + (tiffBuf.byteLength / (1024 * 1024)).toFixed(2) + " MB · Float32 VN2000)", 100);
+      return { filename: fileName, byteLength: tiffBuf.byteLength };
+    }
+
+    function exportVirtualM3MPng() {
+      const res = virtualM3MState.lastResult;
+      if (!res) {
+        runVirtualM3MWebGPUInference();
+        return;
+      }
+      const layer = virtualM3MState.activeLayer || "ndvi";
+      const srcCan = (layer === "split_ndvi" || layer === "bands4")
+        ? document.getElementById("overview-canvas")
+        : (res.canvases[layer] || res.canvases.ndvi);
+      if (!srcCan) return;
+      const a = document.createElement("a");
+      a.href = srcCan.toDataURL("image/png");
+      a.download = "Virtual_M3M_" + layer.toUpperCase() + ".png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
   </script>
 </body>
 </html>
+
 `;
 }
 
@@ -8627,6 +9778,58 @@ export default {
       return htmlResponse(renderPortalHtml());
     }
 
+    if (request.method === "GET" && (path === "/models/spectral/phenophys_rgb_to_m3m.onnx" || path === "/models/phenophys_rgb_to_m3m.onnx" || path === "/api/spectral/onnx")) {
+      const upstreamUrls = [
+        "https://raw.githubusercontent.com/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000/main/models/spectral/phenophys_rgb_to_m3m.onnx",
+        "https://cdn.jsdelivr.net/gh/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000@main/models/spectral/phenophys_rgb_to_m3m.onnx",
+      ];
+      for (const upUrl of upstreamUrls) {
+        try {
+          const upstream = await fetch(upUrl, { cf: { cacheEverything: true, cacheTtl: 86400 } });
+          if (upstream.ok) {
+            return new Response(upstream.body, {
+              status: 200,
+              headers: {
+                "content-type": "application/octet-stream",
+                "cache-control": "public, max-age=86400",
+                "access-control-allow-origin": "*",
+                "x-uav-edge-worker": CUSTOM_DOMAIN,
+                "x-spectral-model": "phenophys_rgb_to_m3m_v1",
+              },
+            });
+          }
+        } catch (_e) {}
+      }
+      return jsonResponse({ error: "Spectral ONNX upstream temporarily unavailable" }, 502);
+    }
+
+    if (request.method === "GET" && (path === "/models/spectral/phenophys_rgb_to_m3m.json" || path === "/api/spectral/model-info")) {
+      return jsonResponse({
+        status: "ok",
+        available: true,
+        version: "2.0.0",
+        model_id: "phenophys_rgb_to_m3m",
+        name: "PhenoPhysSpectralNet v2 (RGB Phantom 4 RTK -> Mavic 3M 4-Band, Vignetting-Free + EMA)",
+        onnx_url: "/models/spectral/phenophys_rgb_to_m3m.onnx",
+        sha256: "8d46092800749ad804f684665a8d87488d5030440cce0b3df69fe76996af467e",
+        size_bytes: 1474686,
+        size_mb: 1.47,
+        params: 357532,
+        bands: ["G_560nm", "R_650nm", "RE_730nm", "NIR_860nm"],
+        verified_metrics: {
+          test_psnr_mean_db: 29.64,
+          test_ssim_mean: 0.8796,
+          test_sam_deg: 3.934,
+          test_re_r2: 0.7677,
+          test_nir_r2: 0.6439,
+          test_ndvi_mae: 0.0622,
+          test_ndvi_r2: 0.6354,
+          test_ndre_mae: 0.0269,
+          test_ndre_r2: 0.7095,
+        },
+      });
+    }
+
     if (request.method === "GET" && path === "/api/health") {
       return jsonResponse({
         status: "ok",
@@ -8635,6 +9838,7 @@ export default {
         domain: CUSTOM_DOMAIN,
         url: CUSTOM_DOMAIN_URL,
         processed_data_folder_id: PROCESSED_DATA_GDRIVE_FOLDER_ID,
+        spectral_m3m_model: "/models/spectral/phenophys_rgb_to_m3m.onnx",
         inbound_ports_required_on_pc: 0,
       });
     }

@@ -308,6 +308,7 @@ class WebGPUPublicRequestHandler(BaseHTTPRequestHandler):
                     "main_project_folder_id": DEFAULT_GDRIVE_FOLDER_ID,
                     "auto_tpu_threshold_seconds": TPU_AUTO_OFFLOAD_THRESHOLD_SECONDS,
                     "auto_tpu_threshold_minutes": TPU_AUTO_OFFLOAD_THRESHOLD_MINUTES,
+                    "spectral_m3m_model": "/models/spectral/phenophys_rgb_to_m3m.onnx",
                     "active_worker_threads": threading.active_count(),
                     "hardware_realtime": sample_hardware_telemetry(max_age_sec=0.0),
                 },
@@ -432,6 +433,48 @@ class WebGPUPublicRequestHandler(BaseHTTPRequestHandler):
                     **rec,
                 },
             )
+            return
+
+        if path in (
+            "/models/spectral/phenophys_rgb_to_m3m.onnx",
+            "/models/phenophys_rgb_to_m3m.onnx",
+            "/api/spectral/onnx",
+        ):
+            repo_root = Path(__file__).resolve().parents[2]
+            onnx_path = repo_root / "models" / "spectral" / "phenophys_rgb_to_m3m.onnx"
+            if not onnx_path.is_file():
+                self._send_json(404, {"error": "Spectral ONNX model not found", "path": str(onnx_path)})
+                return
+            data = onnx_path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "public, max-age=86400")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("X-Custom-Domain", CUSTOM_DOMAIN)
+            self.end_headers()
+            self.wfile.write(data)
+            return
+
+        if path in (
+            "/models/spectral/phenophys_rgb_to_m3m.json",
+            "/api/spectral/model-info",
+        ):
+            repo_root = Path(__file__).resolve().parents[2]
+            onnx_path = repo_root / "models" / "spectral" / "phenophys_rgb_to_m3m.onnx"
+            meta_path = repo_root / "models" / "spectral" / "phenophys_rgb_to_m3m.json"
+            payload: Dict[str, Any] = {}
+            if meta_path.is_file():
+                try:
+                    payload = json.loads(meta_path.read_text(encoding="utf-8"))
+                except Exception:
+                    payload = {}
+            payload.setdefault("model_id", "phenophys_rgb_to_m3m")
+            payload.setdefault("onnx_url", "/models/spectral/phenophys_rgb_to_m3m.onnx")
+            payload["status"] = "ok"
+            payload["available"] = onnx_path.is_file()
+            payload["size_bytes"] = onnx_path.stat().st_size if onnx_path.is_file() else 0
+            self._send_json(200, payload)
             return
 
         self._send_json(404, {"error": "Endpoint not found", "path": path})
