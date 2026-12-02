@@ -9346,7 +9346,7 @@ grass</textarea>
         ctx.fillText("🌈 PHENOPHYSSPECTRALNET — TÁI TẠO 4 KÊNH MAVIC 3M (WEBGPU)", W / 2, cy + 34);
         ctx.fillStyle = "#f8fafc";
         ctx.font = "12.5px Inter, sans-serif";
-        ctx.fillText("Mô hình: phenophys_rgb_to_m3m.onnx (1.47 MB · PSNR 27.65 dB · G/R/RE/NIR)", W / 2, cy + 62);
+        ctx.fillText("Mô hình v2: phenophys_rgb_to_m3m.onnx (1.47 MB · PSNR 29.64 dB · SSIM 0.88 · NDRE R² 0.71)", W / 2, cy + 62);
         ctx.fillStyle = "#a7f3d0";
         ctx.font = "12px Inter, sans-serif";
         ctx.fillText(
@@ -9807,22 +9807,25 @@ export default {
       return jsonResponse({
         status: "ok",
         available: true,
+        version: "2.0.0",
         model_id: "phenophys_rgb_to_m3m",
-        name: "PhenoPhysSpectralNet (RGB Phantom 4 RTK -> Mavic 3M 4-Band)",
+        name: "PhenoPhysSpectralNet v2 (RGB Phantom 4 RTK -> Mavic 3M 4-Band, Vignetting-Free + EMA)",
         onnx_url: "/models/spectral/phenophys_rgb_to_m3m.onnx",
-        sha256: "627f5acbc512b30fb6e454c2ab21686385f2317ff6e67707e68a7709ce662ea0",
+        sha256: "8d46092800749ad804f684665a8d87488d5030440cce0b3df69fe76996af467e",
         size_bytes: 1474686,
         size_mb: 1.47,
         params: 357532,
         bands: ["G_560nm", "R_650nm", "RE_730nm", "NIR_860nm"],
         verified_metrics: {
-          test_psnr_mean_db: 27.65,
-          test_ssim_mean: 0.8409,
-          test_sam_deg: 4.23,
-          test_ndvi_mae: 0.0651,
-          test_ndvi_r2: 0.6045,
-          fullsize_1280x960_psnr_db: 29.45,
-          fullsize_1280x960_ndvi_r2: 0.7008,
+          test_psnr_mean_db: 29.64,
+          test_ssim_mean: 0.8796,
+          test_sam_deg: 3.934,
+          test_re_r2: 0.7677,
+          test_nir_r2: 0.6439,
+          test_ndvi_mae: 0.0622,
+          test_ndvi_r2: 0.6354,
+          test_ndre_mae: 0.0269,
+          test_ndre_r2: 0.7095,
         },
       });
     }

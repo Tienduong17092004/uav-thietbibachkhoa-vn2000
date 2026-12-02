@@ -871,7 +871,7 @@ class TestRound3KeyManagementAndAutoTPUM3(unittest.TestCase):
         self.assertEqual(len(raw_onnx), 1474686)
         self.assertEqual(
             hashlib.sha256(raw_onnx).hexdigest(),
-            "627f5acbc512b30fb6e454c2ab21686385f2317ff6e67707e68a7709ce662ea0",
+            "8d46092800749ad804f684665a8d87488d5030440cce0b3df69fe76996af467e",
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:

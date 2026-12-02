@@ -1,10 +1,10 @@
 {
   "model_id": "phenophys_rgb_to_m3m",
-  "name": "PhenoPhysSpectralNet (RGB Phantom 4 RTK -> Mavic 3M 4-Band)",
-  "version": "1.0.0",
+  "name": "PhenoPhysSpectralNet v2 (RGB Phantom 4 RTK -> Mavic 3M 4-Band, Vignetting-Free + EMA)",
+  "version": "2.0.0",
   "onnx_file": "phenophys_rgb_to_m3m.onnx",
   "onnx_url": "/models/spectral/phenophys_rgb_to_m3m.onnx",
-  "sha256": "627f5acbc512b30fb6e454c2ab21686385f2317ff6e67707e68a7709ce662ea0",
+  "sha256": "8d46092800749ad804f684665a8d87488d5030440cce0b3df69fe76996af467e",
   "size_bytes": 1474686,
   "size_mb": 1.47,
   "params": 357532,
@@ -39,15 +39,18 @@
   "verified_metrics": {
     "training_images_vietnam_m3m": 1134,
     "heldout_test_images": 208,
-    "test_psnr_mean_db": 27.65,
-    "test_ssim_mean": 0.8409,
-    "test_sam_deg": 4.23,
-    "test_mrae_pct": 9.48,
-    "test_ndvi_mae": 0.0651,
-    "test_ndvi_r2": 0.6045,
-    "test_ndre_mae": 0.0364,
-    "test_ndre_r2": 0.4945,
-    "fullsize_1280x960_psnr_db": 29.45,
-    "fullsize_1280x960_ndvi_r2": 0.7008
+    "test_psnr_mean_db": 29.64,
+    "test_ssim_mean": 0.8796,
+    "test_sam_deg": 3.934,
+    "test_mrae_pct": 8.08,
+    "test_g_r2": 0.8135,
+    "test_r_r2": 0.7923,
+    "test_re_r2": 0.7677,
+    "test_nir_r2": 0.6439,
+    "test_ndvi_mae": 0.0622,
+    "test_ndvi_r2": 0.6354,
+    "test_ndre_mae": 0.0269,
+    "test_ndre_r2": 0.7095,
+    "test_gndvi_r2": 0.6479
   }
 }
