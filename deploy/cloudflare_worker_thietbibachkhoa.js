@@ -1672,16 +1672,16 @@ function renderPortalHtml() {
         <!-- BƯỚC 01: ẢNH & TỌA ĐỘ BASE -->
         <div id="step-1" class="step-content">
           <div id="key-progress-status" style="font-size:10.5px;color:#1d4ed8;background:#eff6ff;border:1px solid #bfdbfe;border-radius:5px;padding:3px 7px;margin-bottom:6px;line-height:1.3;">
-            🔑 Phiên riêng theo Key · Đang mở ảnh mẫu (bấm <strong>Trống</strong> hoặc <strong>Nạp ảnh gốc</strong>).
+            🔑 Phiên riêng theo Key · <strong>Không gian trống</strong> (bấm <strong>📂 Nạp ảnh gốc</strong> để tải ảnh của bạn).
           </div>
           <label for="source-path">Đường dẫn ảnh</label>
           <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px;">
             <button type="button" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;flex:1;" onclick="selectPresetDataset('stage1_rgb')">🌾 Mẫu Stage 1</button>
             <button type="button" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;flex:1;" onclick="selectPresetDataset('khu_tam_giac')">📐 Khu Tam Giác</button>
-            <button type="button" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;border-color:#94a3b8;color:#334155;" onclick="startBlankWorkspace()" title="Tắt dữ liệu mẫu, bắt đầu không gian trống để nạp ảnh của bạn">🧹 Trống</button>
+            <button type="button" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;border-color:#94a3b8;color:#334155;" onclick="startBlankWorkspace()" title="Tắt dữ liệu mẫu, quay về không gian trống để nạp ảnh của bạn">🧹 Trống</button>
           </div>
           <div class="path-row">
-            <input id="source-path" type="text" value="C:\\Users\\HL\\Desktop\\DETECTION RICE_FIELD\\sample\\MULTISPECTRAL\\Results_Stage 1\\Ortho_Stage 1_RGB (24-10-2026).jpg" onkeydown="if(event.key==='Enter'){event.preventDefault();inspectCurrentSource();}" />
+            <input id="source-path" type="text" value="" placeholder="Chưa nạp ảnh — bấm 📂 Nạp ảnh gốc hoặc kéo thả ảnh UAV..." onkeydown="if(event.key==='Enter'){event.preventDefault();inspectCurrentSource();}" />
             <input id="uav-file-input" type="file" multiple accept=".tif,.tiff,.jpg,.jpeg,.png,.webp,.jgw,.tfw,.wld,.prj" style="display:none" onchange="handleLocalImageSelect(event)" />
             <button type="button" class="primary" onclick="document.getElementById('uav-file-input').click()">📂 Nạp ảnh gốc</button>
           </div>
@@ -1693,16 +1693,16 @@ function renderPortalHtml() {
           </div>
           <button type="button" class="secondary wide" style="font-weight:600;border-color:#007a52;color:#007a52;" onclick="inspectCurrentSource()">🔍 Đọc thông tin ảnh</button>
           <div id="metadata" class="metadata">
-            <span id="meta-status-tag" class="status-tag success" style="margin-bottom:8px">Ảnh gốc 100%</span>
+            <span id="meta-status-tag" class="status-tag" style="margin-bottom:8px">📄 Không gian trống — Chưa nạp ảnh</span>
             <dl>
-              <dt>Kích thước</dt><dd id="meta-dims-val">26.095 × 33.367 px</dd>
+              <dt>Kích thước</dt><dd id="meta-dims-val">Chưa nạp ảnh</dd>
               <dt>Chất lượng</dt><dd id="meta-quality-val" style="color:#007a52;">100% Lossless Native Pixel</dd>
-              <dt>Hệ tọa độ</dt><dd id="meta-crs-val">EPSG:32648 (UTM 48N / VN2000)</dd>
-              <dt>GSD X / Y</dt><dd id="meta-gsd-val">1,500 / 1,500 cm/px</dd>
-              <dt>Đơn vị</dt><dd id="meta-unit-val">metre (UTM 48N / VN2000)</dd>
-              <dt>Dữ liệu</dt><dd id="meta-dtype-val">3 kênh RGB uint8 + 4 kênh Đa phổ + DEM Float32</dd>
-              <dt>Hướng ảnh</dt><dd id="meta-orient-val">North-up (RTK Fixed)</dd>
-              <dt>Lớp đi kèm</dt><dd id="meta-ms-val">Green, Red, RedEdge, NIR + DEM_Stage 1 (1.577×2.016 px)</dd>
+              <dt>Hệ tọa độ</dt><dd id="meta-crs-val">—</dd>
+              <dt>GSD X / Y</dt><dd id="meta-gsd-val">—</dd>
+              <dt>Đơn vị</dt><dd id="meta-unit-val">metre (VN2000)</dd>
+              <dt>Dữ liệu</dt><dd id="meta-dtype-val">—</dd>
+              <dt>Hướng ảnh</dt><dd id="meta-orient-val">—</dd>
+              <dt>Lớp đi kèm</dt><dd id="meta-ms-val">Chưa có</dd>
             </dl>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">
@@ -2546,7 +2546,8 @@ grass</textarea>
       modalPanY: 0,
       hwPollSeq: 0,
       liveFps: 60,
-      isBlankMode: false,
+      isBlankMode: true,
+      explicitPresetChosen: false,
       userFileName: "",
       annotationTool: "inspect",
       movePendingPlantId: null,
@@ -2615,14 +2616,16 @@ grass</textarea>
       closeIm.decoding = "sync";
       closeIm.onload = function() {
         PRELOADED_DATASET_IMAGES.stage1_closeup_tile = closeIm;
-        gridState.tilePlantStats = {};
-        gridState.nativeSynthesizedTileCache = {};
-        ensureTileRicePlantStats(gridState.selectedIndex, true);
-        drawOverviewAndGrid();
-        drawSelectedTilePreview();
-        drawRtkCrownComparisonCanvas();
-        if (typeof renderPerTileRiceCountTable === "function") renderPerTileRiceCountTable();
-        if (typeof renderBlurryTipApprovalPanel === "function") renderBlurryTipApprovalPanel();
+        if (!gridState.isBlankMode && gridState.explicitPresetChosen && !gridState.isCustomOriginalFile) {
+          gridState.tilePlantStats = {};
+          gridState.nativeSynthesizedTileCache = {};
+          ensureTileRicePlantStats(gridState.selectedIndex, true);
+          drawOverviewAndGrid();
+          drawSelectedTilePreview();
+          drawRtkCrownComparisonCanvas();
+          if (typeof renderPerTileRiceCountTable === "function") renderPerTileRiceCountTable();
+          if (typeof renderBlurryTipApprovalPanel === "function") renderBlurryTipApprovalPanel();
+        }
       };
       closeIm.src = STAGE1_REAL_RICE_TILE_CLOSEUP_URI;
 
@@ -2632,7 +2635,7 @@ grass</textarea>
         im.decoding = "sync";
         im.onload = function() {
           PRELOADED_DATASET_IMAGES[k] = im;
-          if (gridState.datasetKey === k && !gridState.isCustomOriginalFile) {
+          if (!gridState.isBlankMode && gridState.explicitPresetChosen && gridState.datasetKey === k && !gridState.isCustomOriginalFile) {
             gridState.userImage = im;
             gridState.nativeLoadedW = im.naturalWidth || im.width;
             gridState.nativeLoadedH = im.naturalHeight || im.height;
@@ -3123,6 +3126,7 @@ grass</textarea>
 
     function startBlankWorkspace(skipSave) {
       gridState.isBlankMode = true;
+      gridState.explicitPresetChosen = false;
       gridState.isCustomOriginalFile = false;
       gridState.userFileName = "";
       gridState.rawFile = null;
@@ -3134,14 +3138,27 @@ grass</textarea>
       gridState.detections = [];
       gridState.hasRunDetection = false;
       gridState.hasCalculatedGrid = false;
+      if (typeof virtualM3MState !== "undefined" && virtualM3MState) {
+        virtualM3MState.lastResult = null;
+      }
       const pathInput = document.getElementById("source-path");
       if (pathInput) pathInput.value = "";
       const revPath = document.getElementById("rev-source-path");
       if (revPath) revPath.textContent = "(Chưa nạp ảnh — Không gian trống)";
       const statusTag = document.getElementById("meta-status-tag");
       if (statusTag) statusTag.textContent = "📄 Không gian trống — Chưa nạp ảnh";
-      const dimsVal = document.getElementById("meta-dims-val");
-      if (dimsVal) dimsVal.textContent = "Chưa nạp ảnh";
+      const clearIds = {
+        "meta-dims-val": "Chưa nạp ảnh",
+        "meta-crs-val": "—",
+        "meta-gsd-val": "—",
+        "meta-dtype-val": "—",
+        "meta-orient-val": "—",
+        "meta-ms-val": "Chưa có"
+      };
+      Object.keys(clearIds).forEach(function(id) {
+        const el = document.getElementById(id);
+        if (el) el.textContent = clearIds[id];
+      });
       updateDataSourceBadge();
       renderPerTileRiceCountTable();
       renderBlurryTipApprovalPanel();
@@ -3153,6 +3170,7 @@ grass</textarea>
     function selectPresetDataset(datasetKey, customPath) {
       const preset = DATASET_PRESETS[datasetKey] || DATASET_PRESETS.stage1_rgb;
       gridState.isBlankMode = false;
+      gridState.explicitPresetChosen = true;
       gridState.isCustomOriginalFile = false;
       gridState.userFileName = "";
       gridState.rawFile = null;
@@ -3238,6 +3256,10 @@ grass</textarea>
     // R3: GIU NGUYEN 100% CHẤT LƯỢNG ẢNH KHI TẢI LÊN — KHÔNG ÉP RESIZEWIDTH: 4096!
     async function loadSingleImageFile(imgFile) {
       if (!imgFile) return;
+      gridState.isBlankMode = false;
+      gridState.explicitPresetChosen = false;
+      gridState.isCustomOriginalFile = true;
+      gridState.userFileName = imgFile.name;
       gridState.rawFile = imgFile;
       gridState.cachedTileCrop = null;
       gridState.nativeSynthesizedTileCache = {};
@@ -4369,6 +4391,14 @@ grass</textarea>
       const summaryEl = document.getElementById("per-tile-count-summary");
       if (!tbody) return;
 
+      if (gridState.isBlankMode && !gridState.userImage && !gridState.rawFile) {
+        if (summaryEl) {
+          summaryEl.innerHTML = "Chưa nạp ảnh · Bấm <strong>📂 Nạp ảnh gốc</strong> hoặc chọn mẫu để bắt đầu đếm.";
+        }
+        tbody.innerHTML = "<tr><td colspan=\\"4\\" class=\\"muted\\" style=\\"text-align:center;padding:10px;\\">Chưa có ảnh nào được nạp</td></tr>";
+        return;
+      }
+
       ensureTileRicePlantStats(gridState.selectedIndex, false);
       const keys = Object.keys(gridState.tilePlantStats || {})
         .map(function(k) { return parseInt(k, 10); })
@@ -5255,6 +5285,21 @@ grass</textarea>
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#0e1512";
       ctx.fillRect(0, 0, c.width, c.height);
+
+      if (gridState.isBlankMode && !gridState.userImage && !gridState.rawFile) {
+        ctx.save();
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "600 13px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Chưa nạp ảnh — Ô cắt 1:1 trống", c.width / 2, c.height / 2 - 4);
+        ctx.font = "11px Inter, sans-serif";
+        ctx.fillStyle = "#64748b";
+        ctx.fillText("Bấm 📂 Nạp ảnh gốc để xem từng ô cắt", c.width / 2, c.height / 2 + 16);
+        ctx.restore();
+        const cap = document.getElementById("tile-caption");
+        if (cap) cap.textContent = "Chưa nạp ảnh";
+        return;
+      }
 
       const st = ensureTileRicePlantStats(gridState.selectedIndex, false);
       recalcTileBlurryCounts(st);
@@ -7409,6 +7454,7 @@ grass</textarea>
         savedAtIso: new Date().toISOString(),
         workspace: {
           isBlankMode: Boolean(gridState.isBlankMode),
+          explicitPresetChosen: Boolean(gridState.explicitPresetChosen),
           datasetKey: gridState.datasetKey || "stage1_rgb",
           sourcePath: (document.getElementById("source-path") && document.getElementById("source-path").value) || "",
           userFileName: gridState.userFileName || "",
@@ -7480,12 +7526,13 @@ grass</textarea>
       if (ws.activeShape) gridState.activeShape = ws.activeShape;
       if (ws.activeRadiusPx) gridState.activeRadiusPx = Number(ws.activeRadiusPx) || 12;
 
-      if (ws.isBlankMode) {
+      if (ws.isBlankMode || !ws.explicitPresetChosen) {
         startBlankWorkspace(true);
       } else {
         const dsKey = ws.datasetKey || "stage1_rgb";
         const preset = DATASET_PRESETS[dsKey] || DATASET_PRESETS.stage1_rgb;
         gridState.isBlankMode = false;
+        gridState.explicitPresetChosen = true;
         gridState.datasetKey = preset.key;
         if (PRELOADED_DATASET_IMAGES[preset.key]) {
           gridState.userImage = PRELOADED_DATASET_IMAGES[preset.key];
@@ -8259,18 +8306,12 @@ grass</textarea>
         nameLabel.textContent = "Nhận diện & kiểm duyệt";
       }
 
-      // Nạp tiến trình & bộ nhớ học ĐỘC LẬP của đúng Key này (không dùng chung giữa các Key)
+      // Nạp tiến trình & bộ nhớ học ĐỘC LẬP của đúng Key này (mặc định mở KHÔNG GIAN TRỐNG, không tự nạp ảnh mẫu)
       const restored = await loadKeyWorkspaceState(activeKey);
       if (!restored) {
         goToStep(1);
         resetWorkflowOnSourceChange(false);
-        const preset = DATASET_PRESETS.stage1_rgb;
-        if (PRELOADED_DATASET_IMAGES.stage1_rgb) gridState.userImage = PRELOADED_DATASET_IMAGES.stage1_rgb;
-        applyDatasetMetadataToUI(preset);
-        recalculateGrid(false);
-        ensureTileRicePlantStats(gridState.selectedIndex, true);
-        renderPerTileRiceCountTable();
-        renderBlurryTipApprovalPanel();
+        startBlankWorkspace(true);
         renderActiveLearningPanel();
         updateDataSourceBadge();
       }
