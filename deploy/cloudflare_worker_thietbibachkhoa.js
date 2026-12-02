@@ -8684,9 +8684,8 @@ grass</textarea>
 
     const M3M_MODEL_URL_CANDIDATES = [
       "/models/spectral/phenophys_rgb_to_m3m.onnx",
-      "https://raw.githubusercontent.com/Tienduong17092004/uav-thietbibachkhoa-vn2000/main/models/spectral/phenophys_rgb_to_m3m.onnx",
-      "https://cdn.jsdelivr.net/gh/Tienduong17092004/uav-thietbibachkhoa-vn2000@main/models/spectral/phenophys_rgb_to_m3m.onnx",
-      "https://raw.githubusercontent.com/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000/feat/spectral-m3m-webgpu/models/spectral/phenophys_rgb_to_m3m.onnx"
+      "https://raw.githubusercontent.com/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000/main/models/spectral/phenophys_rgb_to_m3m.onnx",
+      "https://cdn.jsdelivr.net/gh/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000@main/models/spectral/phenophys_rgb_to_m3m.onnx"
     ];
 
     function updateVirtualM3MStatusUI(msg, pct, epText) {
@@ -9781,9 +9780,8 @@ export default {
 
     if (request.method === "GET" && (path === "/models/spectral/phenophys_rgb_to_m3m.onnx" || path === "/models/phenophys_rgb_to_m3m.onnx" || path === "/api/spectral/onnx")) {
       const upstreamUrls = [
-        "https://raw.githubusercontent.com/Tienduong17092004/uav-thietbibachkhoa-vn2000/main/models/spectral/phenophys_rgb_to_m3m.onnx",
-        "https://cdn.jsdelivr.net/gh/Tienduong17092004/uav-thietbibachkhoa-vn2000@main/models/spectral/phenophys_rgb_to_m3m.onnx",
-        "https://raw.githubusercontent.com/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000/feat/spectral-m3m-webgpu/models/spectral/phenophys_rgb_to_m3m.onnx",
+        "https://raw.githubusercontent.com/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000/main/models/spectral/phenophys_rgb_to_m3m.onnx",
+        "https://cdn.jsdelivr.net/gh/duongminhtien1709-ux/uav-thietbibachkhoa-vn2000@main/models/spectral/phenophys_rgb_to_m3m.onnx",
       ];
       for (const upUrl of upstreamUrls) {
         try {
