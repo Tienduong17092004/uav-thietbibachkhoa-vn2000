@@ -943,6 +943,37 @@ class TestRound3KeyManagementAndAutoTPUM3(unittest.TestCase):
             self.assertIn(token, html)
             self.assertIn(token, worker_js)
 
+    def test_virtual_m3m_raw_jpg_batch_stitch_and_satellite_csv(self) -> None:
+        html = (PROJECT_ROOT / "MO_WEB_NHAN_DIEN_NGAY.html").read_text(encoding="utf-8")
+        ui_html = (PROJECT_ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+        worker_js = (PROJECT_ROOT / "deploy" / "cloudflare_worker_thietbibachkhoa.js").read_text(encoding="utf-8")
+        cli_py = (PROJECT_ROOT / "rgb_to_m3m_pipeline" / "infer_p4rtk_to_m3m.py").read_text(encoding="utf-8")
+        self.assertEqual(html, ui_html)
+        for token in (
+            'id="m3m-batch-files-input"',
+            'id="m3m-batch-dir-input"',
+            'id="m3m-resolution-select"',
+            'id="m3m-export-mode-select"',
+            'id="btn-run-m3m-batch"',
+            "function extractJpgExifAndDjiXmp(",
+            "function detectCompanionSpectralTag(",
+            "function buildSingleBandM3MTiffBuffer(",
+            "function buildStoreZipBuffer(",
+            "function exportVirtualM3MStitchFiles(",
+            "function exportVirtualM3MBatchCsv(",
+            "async function runVirtualM3MBatchQueue(",
+        ):
+            self.assertIn(token, html)
+            self.assertIn(token, worker_js)
+        for py_tok in (
+            "def extract_jpg_exif_and_dji_xmp(",
+            "def build_m3m_xmp_bytes(",
+            "def collect_flight_inputs(",
+            "def write_batch_summary_csv(",
+            "M3M_Stitch_4Files",
+        ):
+            self.assertIn(py_tok, cli_py)
+
 
 if __name__ == "__main__":
     unittest.main()

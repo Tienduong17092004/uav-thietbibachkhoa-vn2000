@@ -1623,41 +1623,101 @@ grass</textarea>
 
           <!-- TÁI TẠO ẢNH PHỔ ĐA KÊNH MAVIC 3M (4 KÊNH: G 560, R 650, RE 730, NIR 860) TỪ RGB PHANTOM 4 RTK BẰNG WEBGPU ONNX -->
           <details open id="virtual-m3m-panel" style="margin-top:8px;padding:9px 10px;border:1.5px solid #0b7290;border-radius:6px;background:#ecfeff;">
-            <summary style="font-weight:700;cursor:pointer;font-size:12px;color:#0e7490;">🌈 Phổ Mavic 3M Ảo (RGB → 4 Kênh · WebGPU)</summary>
+            <summary style="font-weight:700;cursor:pointer;font-size:12px;color:#0e7490;">🌈 Phổ Mavic 3M Ảo (Ảnh Raw JPG &amp; Ảnh Tổng · WebGPU)</summary>
             <div style="margin-top:7px;">
               <div style="padding:7px 9px;background:#ffffff;border:1px solid #a5f3fc;border-radius:6px;margin-bottom:7px;font-size:11px;">
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;flex-wrap:wrap;">
-                  <strong style="color:#0e7490;">PhenoPhysSpectralNet</strong>
+                  <strong style="color:#0e7490;">PhenoPhysSpectralNet v2</strong>
                   <code id="m3m-ep-badge" style="color:#007a52;font-weight:700;">ONNX 1.47 MB · Sẵn sàng</code>
                 </div>
                 <div id="m3m-stats-line" class="tabular-nums" style="color:#334155;margin-top:4px;font-size:10.5px;">
                   NDVI: — · NDRE: — · GNDVI: —
                 </div>
+                <div id="m3m-exif-line" class="tabular-nums" style="color:#0e7490;margin-top:2px;font-size:10px;display:none;">
+                  📍 GPS/RTK: —
+                </div>
                 <div class="m3m-progress-track">
                   <div id="m3m-progress-fill" class="m3m-progress-fill"></div>
                 </div>
                 <div id="m3m-status-text" style="color:#475569;font-size:10.5px;">
-                  G(560) · R(650) · RE(730) · NIR(860 nm) · Chạy 100% trên GPU máy bạn
+                  Chạy được cho từng ảnh raw JPG lẻ &amp; ảnh ghép tổng (G 560 · R 650 · RE 730 · NIR 860 nm)
                 </div>
               </div>
+
+              <!-- HÀNG ĐỢI TỪNG ẢNH RAW (NHIỀU JPG + ẢNH PHỔ ĐI KÈM) -->
+              <div style="padding:6px 8px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:6px;margin-bottom:6px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-bottom:5px;">
+                  <strong style="font-size:10.5px;color:#0f766e;">📷 Bộ ảnh Raw JPG (phân tích lẻ &amp; ghép)</strong>
+                  <span id="m3m-batch-count-badge" style="font-size:10px;color:#0f766e;font-weight:700;">0 ảnh</span>
+                </div>
+                <input id="m3m-batch-files-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.tif,.tiff" style="display:none" onchange="handleM3MBatchFileSelect(event)" />
+                <input id="m3m-batch-dir-input" type="file" webkitdirectory directory multiple style="display:none" onchange="handleM3MBatchFileSelect(event)" />
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+                  <button type="button" id="btn-m3m-add-files" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;border-color:#0d9488;color:#0f766e;font-weight:600;" onclick="document.getElementById('m3m-batch-files-input').click()">📷 Chọn nhiều JPG</button>
+                  <button type="button" id="btn-m3m-add-dir" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;border-color:#0d9488;color:#0f766e;font-weight:600;" onclick="document.getElementById('m3m-batch-dir-input').click()">📂 Chọn thư mục bay</button>
+                </div>
+                <div id="m3m-batch-nav-box" style="display:none;margin-top:5px;">
+                  <div style="display:flex;align-items:center;gap:3px;">
+                    <button type="button" class="secondary" style="min-height:24px;height:24px;padding:0 6px;font-size:10.5px;" onclick="selectVirtualM3MBatchIndex(virtualM3MState.batchIndex - 1)" title="Ảnh raw trước">◀</button>
+                    <select id="m3m-batch-select" style="flex:1;min-width:0;margin:0;font-size:10.5px;min-height:24px;height:24px;padding:1px 4px;" onchange="selectVirtualM3MBatchIndex(parseInt(this.value, 10))"></select>
+                    <button type="button" class="secondary" style="min-height:24px;height:24px;padding:0 6px;font-size:10.5px;" onclick="selectVirtualM3MBatchIndex(virtualM3MState.batchIndex + 1)" title="Ảnh raw kế tiếp">▶</button>
+                    <button type="button" class="secondary" style="min-height:24px;height:24px;padding:0 6px;font-size:10px;color:#b42318;border-color:#fecaca;" onclick="clearVirtualM3MBatchQueue()" title="Xóa danh sách ảnh raw">✕</button>
+                  </div>
+                  <div id="m3m-batch-companion-info" style="font-size:10px;color:#0f766e;margin-top:3px;line-height:1.3;"></div>
+                </div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px;">
+                <div>
+                  <label for="m3m-scope-select" style="font-size:10.5px;margin-bottom:2px;display:block;">Vùng tái tạo</label>
+                  <select id="m3m-scope-select" style="margin:0;font-size:10.5px;min-height:26px;padding:2px 5px;">
+                    <option value="overview" selected>🗺️ Toàn ảnh đang mở</option>
+                    <option value="tile_1to1">🔍 Ô cắt 1:1 đang chọn</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="m3m-resolution-select" style="font-size:10.5px;margin-bottom:2px;display:block;">Độ phân giải</label>
+                  <select id="m3m-resolution-select" style="margin:0;font-size:10.5px;min-height:26px;padding:2px 5px;">
+                    <option value="1280" selected>1280 px (Nhanh)</option>
+                    <option value="2048">2048 px (Chi tiết)</option>
+                    <option value="0">100% Gốc (Chuẩn ghép)</option>
+                  </select>
+                </div>
+              </div>
+
               <div style="margin-bottom:6px;">
-                <label for="m3m-scope-select" style="font-size:11px;margin-bottom:2px;display:block;">Vùng tái tạo phổ</label>
-                <select id="m3m-scope-select" style="margin:0;font-size:11px;min-height:28px;padding:3px 6px;">
-                  <option value="tile_1to1" selected>🔍 Ô ảnh đang chọn 1:1 (nhanh · rõ từng lá lúa)</option>
-                  <option value="overview">🗺️ Toàn khung ảnh đang nạp (Tiled 256×256)</option>
+                <label for="m3m-export-mode-select" style="font-size:10.5px;margin-bottom:2px;display:block;">Định dạng xuất khi chạy Batch</label>
+                <select id="m3m-export-mode-select" style="margin:0;font-size:10.5px;min-height:26px;padding:2px 5px;">
+                  <option value="both" selected>📦 Cả 2: 4 File Ghép M3M + 4-Band Phân Tích + CSV</option>
+                  <option value="stitch_m3m">🧩 Chỉ 4 File Ghép M3M (_MS_G/R/RE/NIR + GPS/XMP)</option>
+                  <option value="analysis_4band">📊 Chỉ Phân Tích Từng Ảnh (4-Band Float32 + NDVI + CSV)</option>
                 </select>
               </div>
-              <label style="display:flex;align-items:center;gap:6px;font-size:11px;color:#155e75;margin-bottom:7px;cursor:pointer;">
+
+              <label style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:#155e75;margin-bottom:6px;cursor:pointer;" title="Khi ghép ảnh để so sánh vệ tinh nên TẮT mục này để giữ đồng nhất ánh sáng giữa các ảnh liên tiếp">
                 <input id="m3m-calibrate-chk" type="checkbox" style="width:auto;min-height:auto;margin:0;" />
-                <span>Tự cân bằng sáng Phantom 4 RTK (ảnh quá sáng/tối)</span>
+                <span>Tự cân bằng sáng (tắt khi ghép so sánh vệ tinh)</span>
               </label>
-              <button type="button" id="btn-run-virtual-m3m" class="primary wide" style="background:#0b7290;border-color:#0e7490;min-height:32px;font-size:12px;" onclick="runVirtualM3MWebGPUInference()">
-                🌈 Tạo Ảnh Phổ M3M (WebGPU)
+
+              <button type="button" id="btn-run-virtual-m3m" class="primary wide" style="background:#0b7290;border-color:#0e7490;min-height:30px;font-size:11.5px;" onclick="runVirtualM3MWebGPUInference()">
+                🌈 Tạo Phổ M3M Ảnh Đang Mở (WebGPU)
               </button>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:5px;">
+
+              <div style="display:flex;gap:4px;margin-top:5px;">
+                <button type="button" id="btn-run-m3m-batch" class="primary" style="flex:1;background:#0f766e;border-color:#115e59;min-height:28px;font-size:11px;" onclick="runVirtualM3MBatchQueue()" title="Chạy lần lượt từng ảnh raw trong danh sách và xuất tự động vào thư mục hoặc file ZIP">
+                  🚀 Chạy Hàng Loạt (Batch)
+                </button>
+                <button type="button" id="btn-stop-m3m-batch" class="secondary" style="display:none;min-height:28px;font-size:11px;color:#b42318;border-color:#fca5a5;" onclick="stopVirtualM3MBatchQueue()">
+                  ⏹️ Dừng
+                </button>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px;">
+                <button type="button" id="btn-export-m3m-stitch-zip" class="secondary" style="font-size:10px;min-height:25px;padding:2px 5px;border-color:#0f766e;color:#0f766e;font-weight:600;" onclick="exportVirtualM3MStitchFiles()" title="Xuất 4 file đơn kênh _MS_G/R/RE/NIR.TIF (Uint16 + GPS/RTK + XMP) nạp vào DJI Terra / Metashape / Pix4D">🧩 4 File Ghép M3M</button>
+                <button type="button" id="btn-export-m3m-geotiff-side" class="secondary" style="font-size:10px;min-height:25px;padding:2px 5px;border-color:#007a52;color:#065f46;font-weight:600;" onclick="exportVirtualM3MGeoTiff('ms4')">📥 4-Band Float32</button>
+                <button type="button" id="btn-export-m3m-csv" class="secondary" style="font-size:10px;min-height:25px;padding:2px 5px;border-color:#1d4ed8;color:#1d4ed8;font-weight:600;" onclick="exportVirtualM3MBatchCsv()" title="Xuất bảng CSV thống kê G/R/RE/NIR, NDVI, NDRE, GPS từng ảnh để so sánh với ảnh vệ tinh Sentinel-2">📊 CSV Vệ Tinh</button>
                 <input id="local-m3m-onnx-input" type="file" accept=".onnx" style="display:none" onchange="handleLocalM3MOnnxFile(event)" />
-                <button type="button" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;border-color:#0b7290;color:#0e7490;font-weight:600;" onclick="document.getElementById('local-m3m-onnx-input').click()" title="Chọn file .onnx khác (ví dụ bản vừa train trên Colab GPU)">📁 Đổi file .onnx</button>
-                <button type="button" id="btn-export-m3m-geotiff-side" class="secondary" style="font-size:10.5px;min-height:26px;padding:2px 6px;border-color:#007a52;color:#065f46;font-weight:600;" onclick="exportVirtualM3MGeoTiff('ms4')">📥 GeoTIFF 4 Kênh</button>
+                <button type="button" class="secondary" style="font-size:10px;min-height:25px;padding:2px 5px;border-color:#0b7290;color:#0e7490;font-weight:600;" onclick="document.getElementById('local-m3m-onnx-input').click()" title="Chọn file .onnx khác (ví dụ bản vừa train trên Colab GPU)">📁 Đổi .onnx</button>
               </div>
             </div>
           </details>
@@ -1912,13 +1972,22 @@ grass</textarea>
             <button type="button" id="btn-m3m-layer-ndvi" class="m3m-layer-btn" onclick="setVirtualM3MLayer('ndvi')">🌿 NDVI</button>
             <button type="button" id="btn-m3m-layer-ndre" class="m3m-layer-btn" onclick="setVirtualM3MLayer('ndre')">🧬 NDRE</button>
             <button type="button" id="btn-m3m-layer-gndvi" class="m3m-layer-btn" onclick="setVirtualM3MLayer('gndvi')">🍃 GNDVI</button>
-            <button type="button" id="btn-m3m-layer-cir" class="m3m-layer-btn" onclick="setVirtualM3MLayer('cir')">🔴 CIR (NIR-R-G)</button>
-            <button type="button" id="btn-m3m-layer-bands4" class="m3m-layer-btn" onclick="setVirtualM3MLayer('bands4')">🎛️ 4 Kênh G/R/RE/NIR</button>
+            <button type="button" id="btn-m3m-layer-cir" class="m3m-layer-btn" onclick="setVirtualM3MLayer('cir')">🔴 CIR</button>
+            <button type="button" id="btn-m3m-layer-bands4" class="m3m-layer-btn" onclick="setVirtualM3MLayer('bands4')">🎛️ 4 Kênh</button>
           </div>
           <div class="m3m-btn-group">
-            <button type="button" id="btn-m3m-run-top" class="primary" style="min-height:24px;height:24px;padding:1px 9px;font-size:10.5px;background:#0b7290;border-color:#0e7490;" onclick="runVirtualM3MWebGPUInference()">⚡ Chạy WebGPU</button>
-            <button type="button" class="m3m-layer-btn" style="border-color:#007a52;color:#065f46;" onclick="exportVirtualM3MGeoTiff('ms4')" title="Xuất GeoTIFF Float32 4 kênh (G, R, RE, NIR) giữ tọa độ VN2000">📥 TIF 4 Kênh</button>
-            <button type="button" class="m3m-layer-btn" style="border-color:#007a52;color:#065f46;" onclick="exportVirtualM3MGeoTiff('ndvi')" title="Xuất GeoTIFF Float32 chỉ số NDVI ảo">📥 TIF NDVI</button>
+            <span id="m3m-top-batch-nav" style="display:none;align-items:center;gap:3px;">
+              <button type="button" class="m3m-layer-btn" style="padding:1px 6px;" onclick="selectVirtualM3MBatchIndex(virtualM3MState.batchIndex - 1)" title="Ảnh raw trước">◀</button>
+              <span id="m3m-top-batch-label" style="font-size:10.5px;font-weight:700;color:#0f766e;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">1/1</span>
+              <button type="button" class="m3m-layer-btn" style="padding:1px 6px;" onclick="selectVirtualM3MBatchIndex(virtualM3MState.batchIndex + 1)" title="Ảnh raw kế tiếp">▶</button>
+            </span>
+            <button type="button" class="m3m-layer-btn" style="border-color:#0d9488;color:#0f766e;" onclick="document.getElementById('m3m-batch-files-input').click()" title="Chọn nhiều ảnh JPG raw (+ ảnh phổ đi kèm nếu có)">📷 Bộ JPG</button>
+            <button type="button" id="btn-m3m-run-top" class="primary" style="min-height:24px;height:24px;padding:1px 8px;font-size:10.5px;background:#0b7290;border-color:#0e7490;" onclick="runVirtualM3MWebGPUInference()">⚡ Chạy WebGPU</button>
+            <button type="button" id="btn-m3m-batch-top" class="primary" style="min-height:24px;height:24px;padding:1px 8px;font-size:10.5px;background:#0f766e;border-color:#115e59;display:none;" onclick="runVirtualM3MBatchQueue()" title="Chạy WebGPU hàng loạt tất cả ảnh raw trong danh sách">🚀 Batch</button>
+            <button type="button" class="m3m-layer-btn" style="border-color:#0f766e;color:#0f766e;" onclick="exportVirtualM3MStitchFiles()" title="Xuất 4 file đơn kênh _MS_G/R/RE/NIR.TIF (Uint16 + GPS/RTK + XMP) nạp vào DJI Terra / Metashape / Pix4D">🧩 4 File M3M</button>
+            <button type="button" class="m3m-layer-btn" style="border-color:#007a52;color:#065f46;" onclick="exportVirtualM3MGeoTiff('ms4')" title="Xuất GeoTIFF Float32 4 kênh (G, R, RE, NIR) để phân tích từng pixel">📥 TIF 4 Kênh</button>
+            <button type="button" class="m3m-layer-btn" style="border-color:#007a52;color:#065f46;" onclick="exportVirtualM3MGeoTiff('ndvi')" title="Xuất GeoTIFF Float32 chỉ số NDVI ảo">📥 NDVI</button>
+            <button type="button" class="m3m-layer-btn" style="border-color:#1d4ed8;color:#1d4ed8;" onclick="exportVirtualM3MBatchCsv()" title="Xuất bảng CSV thống kê phổ + GPS để đối chiếu ảnh vệ tinh Sentinel-2">📊 CSV</button>
             <button type="button" class="m3m-layer-btn" onclick="exportVirtualM3MPng()" title="Tải ảnh PNG đang hiển thị">🖼️ PNG</button>
           </div>
         </div>
@@ -6582,7 +6651,7 @@ grass</textarea>
 
     function loadFilesIntoStudio(fileList) {
       if (!fileList || !fileList.length) return;
-      let imgFile = null;
+      const imageFiles = [];
       let worldFile = null;
       for (let i = 0; i < fileList.length; i++) {
         const f = fileList[i];
@@ -6590,7 +6659,7 @@ grass</textarea>
         if (lower.endsWith(".jgw") || lower.endsWith(".tfw") || lower.endsWith(".pgw") || lower.endsWith(".wld")) {
           worldFile = f;
         } else if (f.type.startsWith("image/") || lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp") || lower.endsWith(".tif") || lower.endsWith(".tiff")) {
-          imgFile = f;
+          imageFiles.push(f);
         }
       }
 
@@ -6611,8 +6680,14 @@ grass</textarea>
         r.readAsText(worldFile);
       }
 
-      if (imgFile) {
+      if (imageFiles.length > 1 && typeof ingestFilesIntoVirtualM3MBatch === "function") {
+        ingestFilesIntoVirtualM3MBatch(imageFiles, { autoSwitchToM3M: false });
+      } else if (imageFiles.length === 1) {
+        const imgFile = imageFiles[0];
         loadSingleImageFile(imgFile);
+        if (typeof refreshCurrentImageExifMeta === "function") {
+          refreshCurrentImageExifMeta(imgFile);
+        }
       }
     }
 
@@ -8725,10 +8800,23 @@ grass</textarea>
       customModelBytes: null,
       activeLayer: "split_ndvi",
       isRunning: false,
+      isBatchRunning: false,
+      batchStopRequested: false,
       progressPct: 0,
-      statusMessage: "Sẵn sàng chạy WebGPU trên trình duyệt (0 byte upload lên server).",
-      lastResult: null
+      statusMessage: "Sẵn sàng chạy cho từng ảnh raw JPG lẻ & ảnh tổng (0 byte upload lên server).",
+      lastResult: null,
+      currentExifMeta: null,
+      batchItems: [],
+      batchIndex: -1,
+      batchResults: []
     };
+
+    const M3M_BAND_SPECS = [
+      { key: "g", suffix: "_MS_G.TIF", bandName: "Green", wavelength: 560, fwhm: 16, s2Band: "B3_560nm" },
+      { key: "r", suffix: "_MS_R.TIF", bandName: "Red", wavelength: 650, fwhm: 16, s2Band: "B4_665nm" },
+      { key: "re", suffix: "_MS_RE.TIF", bandName: "RedEdge", wavelength: 730, fwhm: 16, s2Band: "B6_740nm" },
+      { key: "nir", suffix: "_MS_NIR.TIF", bandName: "NIR", wavelength: 860, fwhm: 26, s2Band: "B8A_865nm" }
+    ];
 
     const M3M_ORT_CANDIDATES = [
       { script: "/vendor/ort/ort.webgpu.min.js", wasmBase: "/vendor/ort/" },
@@ -8755,20 +8843,441 @@ grass</textarea>
       if (epEl && virtualM3MState.epLabel && virtualM3MState.epLabel !== "Chưa nạp") {
         epEl.textContent = virtualM3MState.epLabel;
       }
+      const busy = Boolean(virtualM3MState.isRunning || virtualM3MState.isBatchRunning);
       const runBtn = document.getElementById("btn-run-virtual-m3m");
       const topBtn = document.getElementById("btn-m3m-run-top");
+      const batchBtn = document.getElementById("btn-run-m3m-batch");
+      const batchTopBtn = document.getElementById("btn-m3m-batch-top");
+      const stopBtn = document.getElementById("btn-stop-m3m-batch");
       if (runBtn) {
-        runBtn.disabled = virtualM3MState.isRunning;
-        runBtn.textContent = virtualM3MState.isRunning
+        runBtn.disabled = busy;
+        runBtn.textContent = virtualM3MState.isRunning && !virtualM3MState.isBatchRunning
           ? ("⏳ Đang tái tạo phổ (" + virtualM3MState.progressPct + "%)...")
-          : "🌈 Tạo Ảnh Phổ M3M (WebGPU)";
+          : "🌈 Tạo Phổ M3M Ảnh Đang Mở (WebGPU)";
       }
       if (topBtn) {
-        topBtn.disabled = virtualM3MState.isRunning;
-        topBtn.textContent = virtualM3MState.isRunning
+        topBtn.disabled = busy;
+        topBtn.textContent = busy
           ? ("⏳ " + virtualM3MState.progressPct + "%")
           : "⚡ Chạy WebGPU";
       }
+      if (batchBtn) {
+        batchBtn.disabled = busy;
+        batchBtn.textContent = virtualM3MState.isBatchRunning
+          ? ("⏳ Đang chạy Batch (" + virtualM3MState.progressPct + "%)...")
+          : ("🚀 Chạy Hàng Loạt (" + virtualM3MState.batchItems.length + " ảnh)");
+      }
+      if (batchTopBtn) {
+        batchTopBtn.disabled = busy;
+        batchTopBtn.style.display = virtualM3MState.batchItems.length > 0 ? "inline-flex" : "none";
+      }
+      if (stopBtn) {
+        stopBtn.style.display = virtualM3MState.isBatchRunning ? "inline-flex" : "none";
+      }
+    }
+
+    function extractFlightShotPrefix(fileName) {
+      const base = String(fileName || "").replace(/\.[^.]+$/, "");
+      return base.replace(/(_MS_(G|R|RE|NIR)|_virtual_M3M.*|_M3M_4Band.*|_NDVI.*|_NDRE.*|_GNDVI.*|_D)$/i, "");
+    }
+
+    function detectCompanionSpectralTag(fileName) {
+      const lower = String(fileName || "").toLowerCase();
+      if (!lower.endsWith(".tif") && !lower.endsWith(".tiff")) return null;
+      if (/_ms_g\.tiff?$/i.test(lower) || /_green\.tiff?$/i.test(lower)) return "G";
+      if (/_ms_r\.tiff?$/i.test(lower) || /_red\.tiff?$/i.test(lower)) return "R";
+      if (/_ms_re\.tiff?$/i.test(lower) || /_rededge\.tiff?$/i.test(lower)) return "RE";
+      if (/_ms_nir\.tiff?$/i.test(lower) || /_nir\.tiff?$/i.test(lower)) return "NIR";
+      if (/(_virtual_m3m|_m3m_4band|_ndvi|_ndre|_gndvi)(_[^.]*)?\.tiff?$/i.test(lower)) return "DERIVED";
+      return null;
+    }
+
+    function extractJpgExifAndDjiXmp(arrayBuffer) {
+      const meta = {
+        gpsLat: null,
+        gpsLon: null,
+        absAlt: null,
+        relAlt: null,
+        rtkFlag: null,
+        rtkStdLat: null,
+        rtkStdLon: null,
+        rtkStdHgt: null,
+        gimbalRoll: null,
+        gimbalPitch: null,
+        gimbalYaw: null,
+        flightRoll: null,
+        flightPitch: null,
+        flightYaw: null,
+        focalLengthMm: null,
+        make: "",
+        model: "",
+        dateTime: "",
+        rawXmpSnippet: ""
+      };
+      if (!arrayBuffer || arrayBuffer.byteLength < 16) return meta;
+      const u8 = new Uint8Array(arrayBuffer);
+      const dv = new DataView(arrayBuffer);
+      if (u8[0] !== 0xFF || u8[1] !== 0xD8) return meta;
+
+      function decodeAscii(start, len) {
+        let out = "";
+        const end = Math.min(u8.length, start + len);
+        for (let i = start; i < end; i++) {
+          if (u8[i] === 0) break;
+          out += String.fromCharCode(u8[i]);
+        }
+        return out.trim();
+      }
+
+      function readRational(off, little) {
+        if (off < 0 || off + 8 > dv.byteLength) return NaN;
+        const num = dv.getUint32(off, little);
+        const den = dv.getUint32(off + 4, little);
+        return den ? (num / den) : NaN;
+      }
+
+      function parseXmpString(xmpText) {
+        meta.rawXmpSnippet = xmpText;
+        function pickAttr(name) {
+          const re = new RegExp("drone-dji:" + name + "\\s*=\\s*\"([^\"]+)\"", "i");
+          const m = xmpText.match(re);
+          if (m && m[1]) return m[1].trim();
+          const reTag = new RegExp("<drone-dji:" + name + "[^>]*>([^<]+)</drone-dji:" + name + ">", "i");
+          const m2 = xmpText.match(reTag);
+          return m2 && m2[1] ? m2[1].trim() : null;
+        }
+        function pickNum(name) {
+          const s = pickAttr(name);
+          if (s === null) return null;
+          const v = parseFloat(s);
+          return isFinite(v) ? v : null;
+        }
+        const lat = pickNum("GpsLatitude") !== null ? pickNum("GpsLatitude") : pickNum("GPSLatitude");
+        const lon = pickNum("GpsLongitude") !== null ? pickNum("GpsLongitude") : pickNum("GPSLongitude");
+        if (lat !== null) meta.gpsLat = lat;
+        if (lon !== null) meta.gpsLon = lon;
+        const absA = pickNum("AbsoluteAltitude");
+        if (absA !== null) meta.absAlt = absA;
+        const relA = pickNum("RelativeAltitude");
+        if (relA !== null) meta.relAlt = relA;
+        const rtkF = pickAttr("RtkFlag");
+        if (rtkF !== null) meta.rtkFlag = rtkF;
+        meta.rtkStdLat = pickNum("RtkStdLat");
+        meta.rtkStdLon = pickNum("RtkStdLon");
+        meta.rtkStdHgt = pickNum("RtkStdHgt");
+        meta.gimbalRoll = pickNum("GimbalRollDegree");
+        meta.gimbalPitch = pickNum("GimbalPitchDegree");
+        meta.gimbalYaw = pickNum("GimbalYawDegree");
+        meta.flightRoll = pickNum("FlightRollDegree");
+        meta.flightPitch = pickNum("FlightPitchDegree");
+        meta.flightYaw = pickNum("FlightYawDegree");
+      }
+
+      function parseExifBlock(tiffStart, maxEnd) {
+        if (tiffStart + 8 > maxEnd) return;
+        const b0 = u8[tiffStart], b1 = u8[tiffStart + 1];
+        const little = (b0 === 0x49 && b1 === 0x49);
+        if (!little && !(b0 === 0x4D && b1 === 0x4D)) return;
+        const ifd0Off = dv.getUint32(tiffStart + 4, little);
+        const ifd0Pos = tiffStart + ifd0Off;
+        if (ifd0Pos + 2 > maxEnd) return;
+        const count = dv.getUint16(ifd0Pos, little);
+        let gpsIfdRel = 0;
+        let exifIfdRel = 0;
+        for (let i = 0; i < count; i++) {
+          const ePos = ifd0Pos + 2 + i * 12;
+          if (ePos + 12 > maxEnd) break;
+          const tag = dv.getUint16(ePos, little);
+          const type = dv.getUint16(ePos + 2, little);
+          const cnt = dv.getUint32(ePos + 4, little);
+          const valOff = dv.getUint32(ePos + 8, little);
+          if (tag === 0x010F && type === 2) {
+            meta.make = decodeAscii(cnt <= 4 ? ePos + 8 : tiffStart + valOff, cnt);
+          } else if (tag === 0x0110 && type === 2) {
+            meta.model = decodeAscii(cnt <= 4 ? ePos + 8 : tiffStart + valOff, cnt);
+          } else if (tag === 0x0132 && type === 2 && !meta.dateTime) {
+            meta.dateTime = decodeAscii(cnt <= 4 ? ePos + 8 : tiffStart + valOff, cnt);
+          } else if (tag === 0x8769) {
+            exifIfdRel = valOff;
+          } else if (tag === 0x8825) {
+            gpsIfdRel = valOff;
+          }
+        }
+        if (exifIfdRel > 0 && tiffStart + exifIfdRel + 2 <= maxEnd) {
+          const exPos = tiffStart + exifIfdRel;
+          const exCnt = dv.getUint16(exPos, little);
+          for (let i = 0; i < exCnt; i++) {
+            const ePos = exPos + 2 + i * 12;
+            if (ePos + 12 > maxEnd) break;
+            const tag = dv.getUint16(ePos, little);
+            const type = dv.getUint16(ePos + 2, little);
+            const cnt = dv.getUint32(ePos + 4, little);
+            const valOff = dv.getUint32(ePos + 8, little);
+            if (tag === 0x9003 && type === 2) {
+              meta.dateTime = decodeAscii(cnt <= 4 ? ePos + 8 : tiffStart + valOff, cnt);
+            } else if (tag === 0x920A && type === 5) {
+              const fl = readRational(tiffStart + valOff, little);
+              if (isFinite(fl) && fl > 0) meta.focalLengthMm = fl;
+            }
+          }
+        }
+        if (gpsIfdRel > 0 && tiffStart + gpsIfdRel + 2 <= maxEnd) {
+          const gPos = tiffStart + gpsIfdRel;
+          const gCnt = dv.getUint16(gPos, little);
+          let latRef = "N", lonRef = "E", altRef = 0;
+          let latVal = null, lonVal = null, altVal = null;
+          for (let i = 0; i < gCnt; i++) {
+            const ePos = gPos + 2 + i * 12;
+            if (ePos + 12 > maxEnd) break;
+            const tag = dv.getUint16(ePos, little);
+            const type = dv.getUint16(ePos + 2, little);
+            const cnt = dv.getUint32(ePos + 4, little);
+            const valOff = dv.getUint32(ePos + 8, little);
+            if (tag === 1 && type === 2) {
+              latRef = decodeAscii(ePos + 8, Math.min(4, cnt)) || "N";
+            } else if (tag === 2 && type === 5 && cnt >= 3) {
+              const d = readRational(tiffStart + valOff, little);
+              const m = readRational(tiffStart + valOff + 8, little);
+              const s = readRational(tiffStart + valOff + 16, little);
+              if (isFinite(d) && isFinite(m) && isFinite(s)) latVal = d + m / 60 + s / 3600;
+            } else if (tag === 3 && type === 2) {
+              lonRef = decodeAscii(ePos + 8, Math.min(4, cnt)) || "E";
+            } else if (tag === 4 && type === 5 && cnt >= 3) {
+              const d = readRational(tiffStart + valOff, little);
+              const m = readRational(tiffStart + valOff + 8, little);
+              const s = readRational(tiffStart + valOff + 16, little);
+              if (isFinite(d) && isFinite(m) && isFinite(s)) lonVal = d + m / 60 + s / 3600;
+            } else if (tag === 5) {
+              altRef = u8[ePos + 8];
+            } else if (tag === 6 && type === 5) {
+              const a = readRational(tiffStart + valOff, little);
+              if (isFinite(a)) altVal = a;
+            }
+          }
+          if (latVal !== null && meta.gpsLat === null) meta.gpsLat = (latRef.toUpperCase() === "S" ? -latVal : latVal);
+          if (lonVal !== null && meta.gpsLon === null) meta.gpsLon = (lonRef.toUpperCase() === "W" ? -lonVal : lonVal);
+          if (altVal !== null && meta.absAlt === null) meta.absAlt = (altRef === 1 ? -altVal : altVal);
+        }
+      }
+
+      let offset = 2;
+      const scanLimit = Math.min(u8.length, 524288);
+      while (offset + 4 < scanLimit) {
+        if (u8[offset] !== 0xFF) break;
+        const marker = u8[offset + 1];
+        if (marker === 0xDA || marker === 0xD9) break;
+        const segLen = dv.getUint16(offset + 2, false);
+        if (segLen < 2 || offset + 2 + segLen > u8.length) break;
+        if (marker === 0xE1) {
+          const payloadStart = offset + 4;
+          const payloadEnd = offset + 2 + segLen;
+          if (decodeAscii(payloadStart, 6) === "Exif") {
+            parseExifBlock(payloadStart + 6, payloadEnd);
+          } else {
+            const xmpHeader = "http://ns.adobe.com/xap/1.0/";
+            if (decodeAscii(payloadStart, xmpHeader.length + 1) === xmpHeader) {
+              const xmpBytes = u8.subarray(payloadStart + xmpHeader.length + 1, payloadEnd);
+              let xmpStr = "";
+              try {
+                xmpStr = new TextDecoder("utf-8").decode(xmpBytes);
+              } catch (_e) {
+                for (let k = 0; k < xmpBytes.length; k++) xmpStr += String.fromCharCode(xmpBytes[k]);
+              }
+              parseXmpString(xmpStr);
+            }
+          }
+        }
+        offset += 2 + segLen;
+      }
+      return meta;
+    }
+
+    async function readExifMetaFromFile(file) {
+      if (!file) return null;
+      const lower = String(file.name || "").toLowerCase();
+      if (!lower.endsWith(".jpg") && !lower.endsWith(".jpeg")) return null;
+      try {
+        const headSlice = file.slice(0, Math.min(file.size, 524288));
+        const buf = await headSlice.arrayBuffer();
+        return extractJpgExifAndDjiXmp(buf);
+      } catch (_e) {
+        return null;
+      }
+    }
+
+    function updateVirtualM3MExifBadge(exifMeta) {
+      const el = document.getElementById("m3m-exif-line");
+      if (!el) return;
+      if (exifMeta && typeof exifMeta.gpsLat === "number" && typeof exifMeta.gpsLon === "number") {
+        const altStr = typeof exifMeta.absAlt === "number" ? (" · Alt " + exifMeta.absAlt.toFixed(1) + "m") : "";
+        const rtkStr = exifMeta.rtkFlag ? (" · RTK=" + exifMeta.rtkFlag) : "";
+        el.style.display = "block";
+        el.textContent = "📍 GPS/RTK: " + exifMeta.gpsLat.toFixed(6) + ", " + exifMeta.gpsLon.toFixed(6) + altStr + rtkStr;
+      } else {
+        el.style.display = "none";
+      }
+    }
+
+    async function refreshCurrentImageExifMeta(file) {
+      const meta = await readExifMetaFromFile(file);
+      virtualM3MState.currentExifMeta = meta;
+      updateVirtualM3MExifBadge(meta);
+      return meta;
+    }
+
+    function renderVirtualM3MBatchUI() {
+      const items = virtualM3MState.batchItems;
+      const badge = document.getElementById("m3m-batch-count-badge");
+      const navBox = document.getElementById("m3m-batch-nav-box");
+      const sel = document.getElementById("m3m-batch-select");
+      const compInfo = document.getElementById("m3m-batch-companion-info");
+      const topNav = document.getElementById("m3m-top-batch-nav");
+      const topLabel = document.getElementById("m3m-top-batch-label");
+
+      if (badge) {
+        const doneCount = items.filter(function(it) { return it.done; }).length;
+        badge.textContent = items.length ? (doneCount + "/" + items.length + " ảnh") : "0 ảnh";
+      }
+      if (navBox) navBox.style.display = items.length ? "block" : "none";
+      if (topNav) topNav.style.display = items.length > 0 ? "inline-flex" : "none";
+
+      if (sel) {
+        sel.innerHTML = items.map(function(it, idx) {
+          const icon = it.done ? "✅ " : "📷 ";
+          const compTag = it.companionCount > 0 ? (" [+" + it.companionCount + " phổ]") : "";
+          return "<option value=\"" + idx + "\"" + (idx === virtualM3MState.batchIndex ? " selected" : "") + ">" +
+            icon + (idx + 1) + "/" + items.length + " · " + it.name + compTag + "</option>";
+        }).join("");
+      }
+
+      const activeItem = (virtualM3MState.batchIndex >= 0 && virtualM3MState.batchIndex < items.length)
+        ? items[virtualM3MState.batchIndex]
+        : null;
+      if (topLabel && activeItem) {
+        topLabel.textContent = (virtualM3MState.batchIndex + 1) + "/" + items.length + " · " + activeItem.name;
+        topLabel.title = activeItem.name;
+      }
+      if (compInfo) {
+        if (!activeItem) {
+          compInfo.textContent = "";
+        } else if (activeItem.companionCount > 0) {
+          compInfo.textContent = "📎 Đã ghép cặp " + activeItem.companionCount + " ảnh phổ đi kèm (" + Object.keys(activeItem.companions).join(", ") + ") — tự bỏ qua khỏi hàng đợi RGB.";
+        } else {
+          compInfo.textContent = "📷 Ảnh raw RGB độc lập · Sẵn sàng tái tạo 4 kênh M3M (G/R/RE/NIR).";
+        }
+      }
+      updateVirtualM3MStatusUI(virtualM3MState.statusMessage, virtualM3MState.progressPct);
+    }
+
+    function ingestFilesIntoVirtualM3MBatch(fileList, opts) {
+      const options = opts || {};
+      const arr = Array.from(fileList || []);
+      const rgbFiles = [];
+      const companionMap = {};
+      let ignoredDerived = 0;
+
+      arr.forEach(function(f) {
+        const lower = String(f.name || "").toLowerCase();
+        const isImgExt = /\.(jpg|jpeg|png|webp|tif|tiff)$/i.test(lower);
+        if (!isImgExt) return;
+        const compTag = detectCompanionSpectralTag(f.name);
+        if (compTag === "DERIVED") {
+          ignoredDerived++;
+          return;
+        }
+        if (compTag) {
+          const prefix = extractFlightShotPrefix(f.name).toLowerCase();
+          if (!companionMap[prefix]) companionMap[prefix] = {};
+          companionMap[prefix][compTag] = f;
+          return;
+        }
+        rgbFiles.push(f);
+      });
+
+      rgbFiles.sort(function(a, b) {
+        return a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
+      });
+
+      if (!rgbFiles.length) {
+        updateVirtualM3MStatusUI("⚠️ Không tìm thấy ảnh JPG/RGB hợp lệ (các ảnh _MS_G/R/RE/NIR là ảnh phổ đi kèm).", 0);
+        return 0;
+      }
+
+      virtualM3MState.batchItems = rgbFiles.map(function(f) {
+        const prefix = extractFlightShotPrefix(f.name).toLowerCase();
+        const comps = companionMap[prefix] || {};
+        return {
+          file: f,
+          name: f.name,
+          stem: f.name.replace(/\.[^.]+$/, ""),
+          prefix: extractFlightShotPrefix(f.name),
+          companions: comps,
+          companionCount: Object.keys(comps).length,
+          exifMeta: null,
+          done: false,
+          stats: null
+        };
+      });
+      virtualM3MState.batchResults = [];
+      virtualM3MState.batchIndex = 0;
+
+      // Khi nạp bộ ảnh raw JPG -> tự đặt chế độ Toàn khung ảnh đang mở
+      const scopeSel = document.getElementById("m3m-scope-select");
+      if (scopeSel) scopeSel.value = "overview";
+
+      renderVirtualM3MBatchUI();
+      selectVirtualM3MBatchIndex(0);
+      if (options.autoSwitchToM3M !== false) {
+        switchCenterStageMode("virtual_m3m");
+      }
+
+      const compTotal = virtualM3MState.batchItems.reduce(function(acc, it) { return acc + it.companionCount; }, 0);
+      updateVirtualM3MStatusUI(
+        "📷 Đã nạp " + rgbFiles.length + " ảnh raw JPG" +
+        (compTotal > 0 ? (" + ghép cặp " + compTotal + " ảnh phổ đi kèm") : "") +
+        (ignoredDerived > 0 ? (" (bỏ qua " + ignoredDerived + " file đã xuất)") : "") +
+        ". Bấm ⚡ Chạy ảnh hiện tại hoặc 🚀 Chạy Hàng Loạt.",
+        0
+      );
+      return rgbFiles.length;
+    }
+
+    function handleM3MBatchFileSelect(ev) {
+      if (ev && ev.target && ev.target.files && ev.target.files.length) {
+        ingestFilesIntoVirtualM3MBatch(ev.target.files, { autoSwitchToM3M: true });
+        ev.target.value = "";
+      }
+    }
+
+    async function selectVirtualM3MBatchIndex(idx) {
+      const items = virtualM3MState.batchItems;
+      if (!items.length) return;
+      const clamped = Math.max(0, Math.min(items.length - 1, idx));
+      virtualM3MState.batchIndex = clamped;
+      const item = items[clamped];
+      virtualM3MState.lastResult = null;
+      await loadSingleImageFile(item.file);
+      if (!item.exifMeta) {
+        item.exifMeta = await readExifMetaFromFile(item.file);
+      }
+      virtualM3MState.currentExifMeta = item.exifMeta;
+      updateVirtualM3MExifBadge(item.exifMeta);
+      renderVirtualM3MBatchUI();
+      drawOverviewAndGrid();
+    }
+
+    function clearVirtualM3MBatchQueue() {
+      if (virtualM3MState.isBatchRunning) return;
+      virtualM3MState.batchItems = [];
+      virtualM3MState.batchIndex = -1;
+      virtualM3MState.batchResults = [];
+      renderVirtualM3MBatchUI();
+      updateVirtualM3MStatusUI("Đã xóa danh sách hàng đợi ảnh raw.", 0);
+    }
+
+    function stopVirtualM3MBatchQueue() {
+      virtualM3MState.batchStopRequested = true;
+      updateVirtualM3MStatusUI("⏹️ Đang dừng sau ảnh hiện tại...", virtualM3MState.progressPct);
     }
 
     function loadScriptOnce(url) {
@@ -8832,7 +9341,7 @@ grass</textarea>
           lastErr = err;
         }
       }
-      throw lastErr || new Error("Không tải được file phenophys_rgb_to_m3m.onnx. Bạn có thể bấm '📁 Đổi file .onnx' để nạp từ máy.");
+      throw lastErr || new Error("Không tải được file phenophys_rgb_to_m3m.onnx. Bạn có thể bấm '📁 Đổi .onnx' để nạp từ máy.");
     }
 
     async function ensureVirtualM3MSession(forceWasmOnly) {
@@ -8891,13 +9400,60 @@ grass</textarea>
       ev.target.value = "";
     }
 
+    function getSelectedM3MMaxSide() {
+      const sel = document.getElementById("m3m-resolution-select");
+      const val = sel ? parseInt(sel.value, 10) : 1280;
+      if (!isFinite(val) || val <= 0) return 0; // 0 = Full Native 100%
+      return val;
+    }
+
+    async function decodeImageFileToCanvas(file, maxSide) {
+      const targetMax = typeof maxSide === "number" ? maxSide : 0;
+      let srcObj = null;
+      let revokeUrl = null;
+      try {
+        if (typeof createImageBitmap === "function") {
+          srcObj = await createImageBitmap(file);
+        } else {
+          revokeUrl = URL.createObjectURL(file);
+          srcObj = await new Promise(function(resolve, reject) {
+            const im = new Image();
+            im.onload = function() { resolve(im); };
+            im.onerror = function() { reject(new Error("Không giải mã được ảnh " + file.name)); };
+            im.src = revokeUrl;
+          });
+        }
+        const iw = Math.max(1, srcObj.naturalWidth || srcObj.width || 1024);
+        const ih = Math.max(1, srcObj.naturalHeight || srcObj.height || 768);
+        const cap = targetMax > 0 ? targetMax : Math.min(8192, Math.max(iw, ih));
+        const scale = targetMax > 0 ? Math.min(1.0, cap / Math.max(iw, ih)) : Math.min(1.0, 8192 / Math.max(iw, ih));
+        const cw = Math.max(64, Math.round(iw * scale));
+        const ch = Math.max(64, Math.round(ih * scale));
+        const c = document.createElement("canvas");
+        c.width = cw;
+        c.height = ch;
+        const g = c.getContext("2d");
+        g.imageSmoothingEnabled = true;
+        g.imageSmoothingQuality = "high";
+        g.drawImage(srcObj, 0, 0, cw, ch);
+        return { canvas: c, nativeW: iw, nativeH: ih, scaleFromNative: scale };
+      } finally {
+        if (srcObj && typeof srcObj.close === "function") {
+          try { srcObj.close(); } catch (_e) {}
+        }
+        if (revokeUrl) {
+          try { URL.revokeObjectURL(revokeUrl); } catch (_e) {}
+        }
+      }
+    }
+
     function getVirtualM3MSourceCanvas(scope) {
       if (scope === "overview" && gridState.userImage) {
         const img = gridState.userImage;
         const iw = Math.max(1, img.naturalWidth || img.width || 1024);
         const ih = Math.max(1, img.naturalHeight || img.height || 768);
-        const maxSide = 1280;
-        const scale = Math.min(1.0, maxSide / Math.max(iw, ih));
+        const maxSide = getSelectedM3MMaxSide();
+        const scale = maxSide > 0 ? Math.min(1.0, maxSide / Math.max(iw, ih)) : Math.min(1.0, 8192 / Math.max(iw, ih));
         const cw = Math.max(64, Math.round(iw * scale));
         const ch = Math.max(64, Math.round(ih * scale));
         const c = document.createElement("canvas");
@@ -8907,7 +9463,13 @@ grass</textarea>
         g.imageSmoothingEnabled = true;
         g.imageSmoothingQuality = "high";
         g.drawImage(img, 0, 0, cw, ch);
-        return { canvas: c, scope: "overview", label: "Toàn ảnh (" + cw + "×" + ch + " px)", scaleFromNative: scale };
+        const baseName = gridState.userFileName || "Toàn ảnh";
+        return {
+          canvas: c,
+          scope: "overview",
+          label: baseName + " (" + cw + "×" + ch + " px" + (scale >= 0.999 ? " · 100% Gốc" : "") + ")",
+          scaleFromNative: scale
+        };
       }
       const tileCan = getRawUncountedTileCanvas(gridState.selectedIndex);
       const st = ensureTileRicePlantStats(gridState.selectedIndex, false);
@@ -9000,21 +9562,47 @@ grass</textarea>
       return [0, 104, 55];
     }
 
-    function renderScalarMapCanvas(arr, w, h, vmin, vmax) {
+    function getPreviewDims(w, h, maxPreviewSide) {
+      const cap = maxPreviewSide || 1280;
+      if (w <= cap && h <= cap) return { pw: w, ph: h };
+      const s = cap / Math.max(w, h);
+      return { pw: Math.max(32, Math.round(w * s)), ph: Math.max(32, Math.round(h * s)) };
+    }
+
+    function renderScalarMapCanvas(arr, w, h, vmin, vmax, maxPreviewSide) {
+      const dims = getPreviewDims(w, h, maxPreviewSide || 1280);
+      const pw = dims.pw, ph = dims.ph;
       const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
+      c.width = pw;
+      c.height = ph;
       const ctx = c.getContext("2d");
-      const img = ctx.createImageData(w, h);
+      const img = ctx.createImageData(pw, ph);
       const out = img.data;
       const span = Math.max(1e-5, vmax - vmin);
-      for (let i = 0; i < w * h; i++) {
-        const t = (arr[i] - vmin) / span;
-        const rgb = sampleRdYlGnColor(t);
-        out[i * 4] = rgb[0];
-        out[i * 4 + 1] = rgb[1];
-        out[i * 4 + 2] = rgb[2];
-        out[i * 4 + 3] = 255;
+      if (pw === w && ph === h) {
+        for (let i = 0; i < w * h; i++) {
+          const t = (arr[i] - vmin) / span;
+          const rgb = sampleRdYlGnColor(t);
+          out[i * 4] = rgb[0];
+          out[i * 4 + 1] = rgb[1];
+          out[i * 4 + 2] = rgb[2];
+          out[i * 4 + 3] = 255;
+        }
+      } else {
+        for (let py = 0; py < ph; py++) {
+          const sy = Math.min(h - 1, Math.floor((py * h) / ph));
+          const sRow = sy * w;
+          const dRow = py * pw;
+          for (let px = 0; px < pw; px++) {
+            const sx = Math.min(w - 1, Math.floor((px * w) / pw));
+            const rgb = sampleRdYlGnColor((arr[sRow + sx] - vmin) / span);
+            const di = (dRow + px) * 4;
+            out[di] = rgb[0];
+            out[di + 1] = rgb[1];
+            out[di + 2] = rgb[2];
+            out[di + 3] = 255;
+          }
+        }
       }
       ctx.putImageData(img, 0, 0);
       return c;
@@ -9034,43 +9622,75 @@ grass</textarea>
       return [lo, Math.max(lo + 1e-4, hi)];
     }
 
-    function renderCirCanvas(gArr, rArr, nirArr, w, h) {
+    function renderCirCanvas(gArr, rArr, nirArr, w, h, maxPreviewSide) {
+      const dims = getPreviewDims(w, h, maxPreviewSide || 1280);
+      const pw = dims.pw, ph = dims.ph;
       const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
+      c.width = pw;
+      c.height = ph;
       const ctx = c.getContext("2d");
-      const img = ctx.createImageData(w, h);
+      const img = ctx.createImageData(pw, ph);
       const out = img.data;
       const rNir = computePercentileRange(nirArr, 0.02, 0.98);
       const rRed = computePercentileRange(rArr, 0.02, 0.98);
       const rGrn = computePercentileRange(gArr, 0.02, 0.98);
-      for (let i = 0; i < w * h; i++) {
-        out[i * 4] = Math.max(0, Math.min(255, Math.round(((nirArr[i] - rNir[0]) / (rNir[1] - rNir[0])) * 255)));
-        out[i * 4 + 1] = Math.max(0, Math.min(255, Math.round(((rArr[i] - rRed[0]) / (rRed[1] - rRed[0])) * 255)));
-        out[i * 4 + 2] = Math.max(0, Math.min(255, Math.round(((gArr[i] - rGrn[0]) / (rGrn[1] - rGrn[0])) * 255)));
-        out[i * 4 + 3] = 255;
+      for (let py = 0; py < ph; py++) {
+        const sy = (ph === h) ? py : Math.min(h - 1, Math.floor((py * h) / ph));
+        const sRow = sy * w;
+        const dRow = py * pw;
+        for (let px = 0; px < pw; px++) {
+          const sx = (pw === w) ? px : Math.min(w - 1, Math.floor((px * w) / pw));
+          const si = sRow + sx;
+          const di = (dRow + px) * 4;
+          out[di] = Math.max(0, Math.min(255, Math.round(((nirArr[si] - rNir[0]) / (rNir[1] - rNir[0])) * 255)));
+          out[di + 1] = Math.max(0, Math.min(255, Math.round(((rArr[si] - rRed[0]) / (rRed[1] - rRed[0])) * 255)));
+          out[di + 2] = Math.max(0, Math.min(255, Math.round(((gArr[si] - rGrn[0]) / (rGrn[1] - rGrn[0])) * 255)));
+          out[di + 3] = 255;
+        }
       }
       ctx.putImageData(img, 0, 0);
       return c;
     }
 
-    function renderGrayBandCanvas(bandArr, w, h) {
+    function renderGrayBandCanvas(bandArr, w, h, maxPreviewSide) {
+      const dims = getPreviewDims(w, h, maxPreviewSide || 1024);
+      const pw = dims.pw, ph = dims.ph;
       const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
+      c.width = pw;
+      c.height = ph;
       const ctx = c.getContext("2d");
-      const img = ctx.createImageData(w, h);
+      const img = ctx.createImageData(pw, ph);
       const out = img.data;
       const rng = computePercentileRange(bandArr, 0.01, 0.99);
       const span = Math.max(1e-4, rng[1] - rng[0]);
-      for (let i = 0; i < w * h; i++) {
-        const v = Math.max(0, Math.min(255, Math.round(((bandArr[i] - rng[0]) / span) * 255)));
-        out[i * 4] = v;
-        out[i * 4 + 1] = v;
-        out[i * 4 + 2] = v;
-        out[i * 4 + 3] = 255;
+      for (let py = 0; py < ph; py++) {
+        const sy = (ph === h) ? py : Math.min(h - 1, Math.floor((py * h) / ph));
+        const sRow = sy * w;
+        const dRow = py * pw;
+        for (let px = 0; px < pw; px++) {
+          const sx = (pw === w) ? px : Math.min(w - 1, Math.floor((px * w) / pw));
+          const v = Math.max(0, Math.min(255, Math.round(((bandArr[sRow + sx] - rng[0]) / span) * 255)));
+          const di = (dRow + px) * 4;
+          out[di] = v;
+          out[di + 1] = v;
+          out[di + 2] = v;
+          out[di + 3] = 255;
+        }
       }
       ctx.putImageData(img, 0, 0);
+      return c;
+    }
+
+    function makePreviewRgbCanvas(srcCan, maxPreviewSide) {
+      const dims = getPreviewDims(srcCan.width, srcCan.height, maxPreviewSide || 1280);
+      if (dims.pw === srcCan.width && dims.ph === srcCan.height) return srcCan;
+      const c = document.createElement("canvas");
+      c.width = dims.pw;
+      c.height = dims.ph;
+      const g = c.getContext("2d");
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(srcCan, 0, 0, dims.pw, dims.ph);
       return c;
     }
 
@@ -9079,6 +9699,74 @@ grass</textarea>
       let s = 0;
       for (let i = 0; i < arr.length; i++) s += arr[i];
       return s / arr.length;
+    }
+
+    function computeDistributionSummary(arr) {
+      const n = arr ? arr.length : 0;
+      if (!n) return { mean: 0, std: 0, p10: 0, p50: 0, p90: 0 };
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += arr[i];
+      const mean = sum / n;
+      let sqSum = 0;
+      const step = Math.max(1, Math.floor(n / 16384));
+      const sample = [];
+      for (let i = 0; i < n; i++) {
+        const d = arr[i] - mean;
+        sqSum += d * d;
+        if (i % step === 0 && isFinite(arr[i])) sample.push(arr[i]);
+      }
+      sample.sort(function(a, b) { return a - b; });
+      const at = function(p) {
+        return sample.length ? sample[Math.floor((sample.length - 1) * p)] : mean;
+      };
+      return {
+        mean: mean,
+        std: Math.sqrt(sqSum / n),
+        p10: at(0.10),
+        p50: at(0.50),
+        p90: at(0.90)
+      };
+    }
+
+    function computeDetailedSpectralStats(bands, indices, exifMeta) {
+      const ndviDist = computeDistributionSummary(indices.ndvi);
+      const ndreDist = computeDistributionSummary(indices.ndre);
+      const gndviDist = computeDistributionSummary(indices.gndvi);
+      const ndviRng = computePercentileRange(indices.ndvi, 0.02, 0.98);
+      const ndreRng = computePercentileRange(indices.ndre, 0.02, 0.98);
+      const gndviRng = computePercentileRange(indices.gndvi, 0.02, 0.98);
+      let vegCount = 0;
+      const n = indices.ndvi.length;
+      for (let i = 0; i < n; i++) {
+        if (indices.ndvi[i] >= 0.35) vegCount++;
+      }
+      return {
+        ndviMean: ndviDist.mean,
+        ndviStd: ndviDist.std,
+        ndviP10: ndviDist.p10,
+        ndviP50: ndviDist.p50,
+        ndviP90: ndviDist.p90,
+        ndreMean: ndreDist.mean,
+        ndreStd: ndreDist.std,
+        ndreP10: ndreDist.p10,
+        ndreP50: ndreDist.p50,
+        ndreP90: ndreDist.p90,
+        gndviMean: gndviDist.mean,
+        gndviStd: gndviDist.std,
+        vegCoverPct: n ? (vegCount * 100.0) / n : 0,
+        gMean: arrayMean(bands.g),
+        rMean: arrayMean(bands.r),
+        reMean: arrayMean(bands.re),
+        nirMean: arrayMean(bands.nir),
+        ndviRange: [Math.min(-0.1, ndviRng[0]), Math.max(0.65, ndviRng[1])],
+        ndreRange: [Math.min(-0.05, ndreRng[0]), Math.max(0.42, ndreRng[1])],
+        gndviRange: [Math.min(-0.1, gndviRng[0]), Math.max(0.60, gndviRng[1])],
+        gpsLat: exifMeta && typeof exifMeta.gpsLat === "number" ? exifMeta.gpsLat : null,
+        gpsLon: exifMeta && typeof exifMeta.gpsLon === "number" ? exifMeta.gpsLon : null,
+        absAlt: exifMeta && typeof exifMeta.absAlt === "number" ? exifMeta.absAlt : null,
+        relAlt: exifMeta && typeof exifMeta.relAlt === "number" ? exifMeta.relAlt : null,
+        rtkFlag: exifMeta && exifMeta.rtkFlag ? exifMeta.rtkFlag : ""
+      };
     }
 
     function setVirtualM3MLayer(layerName) {
@@ -9098,10 +9786,239 @@ grass</textarea>
       }
     }
 
+    async function runVirtualM3MOnCanvas(srcCan, runOpts) {
+      const opts = runOpts || {};
+      const tAll0 = performance.now();
+      let sess = await ensureVirtualM3MSession(false);
+      const ort = window.ort;
+      const w = srcCan.width;
+      const h = srcCan.height;
+      const srcCtx = srcCan.getContext("2d");
+      const rgba = srcCtx.getImageData(0, 0, w, h).data;
+
+      const rgbFloat = new Float32Array(w * h * 3);
+      for (let i = 0; i < w * h; i++) {
+        rgbFloat[i * 3] = rgba[i * 4] / 255.0;
+        rgbFloat[i * 3 + 1] = rgba[i * 4 + 1] / 255.0;
+        rgbFloat[i * 3 + 2] = rgba[i * 4 + 2] / 255.0;
+      }
+      if (opts.doCalibrate) {
+        calibrateP4RtkRgbInPlace(rgbFloat, w, h);
+      }
+
+      const tileSize = 256;
+      const overlap = 48;
+      const stride = tileSize - overlap;
+      const padH = h < tileSize ? (tileSize - h) : ((stride - ((h - tileSize) % stride)) % stride);
+      const padW = w < tileSize ? (tileSize - w) : ((stride - ((w - tileSize) % stride)) % stride);
+      const hp = h + padH;
+      const wp = w + padW;
+
+      const ys = [];
+      for (let y = 0; y <= hp - tileSize; y += stride) ys.push(y);
+      if (ys[ys.length - 1] !== hp - tileSize) ys.push(hp - tileSize);
+      const xs = [];
+      for (let x = 0; x <= wp - tileSize; x += stride) xs.push(x);
+      if (xs[xs.length - 1] !== wp - tileSize) xs.push(wp - tileSize);
+
+      const totalTiles = ys.length * xs.length;
+      const hann = buildHann2D(tileSize);
+      const accumG = new Float32Array(hp * wp);
+      const accumR = new Float32Array(hp * wp);
+      const accumRE = new Float32Array(hp * wp);
+      const accumNIR = new Float32Array(hp * wp);
+      const weightMap = new Float32Array(hp * wp);
+      const tileInput = new Float32Array(3 * tileSize * tileSize);
+      const hwTile = tileSize * tileSize;
+      const inName = sess.inputNames && sess.inputNames.length ? sess.inputNames[0] : "rgb_input";
+      const outName = sess.outputNames && sess.outputNames.length ? sess.outputNames[0] : "m3m_4band_output";
+
+      let doneTiles = 0;
+      let tileTimeSumMs = 0;
+
+      for (let yi = 0; yi < ys.length; yi++) {
+        const y0 = ys[yi];
+        for (let xi = 0; xi < xs.length; xi++) {
+          const x0 = xs[xi];
+
+          for (let ty = 0; ty < tileSize; ty++) {
+            const sy = reflectIndex(y0 + ty, h);
+            const rowBase = sy * w;
+            const dstRow = ty * tileSize;
+            for (let tx = 0; tx < tileSize; tx++) {
+              const sx = reflectIndex(x0 + tx, w);
+              const p3 = (rowBase + sx) * 3;
+              const dIdx = dstRow + tx;
+              tileInput[dIdx] = rgbFloat[p3];
+              tileInput[hwTile + dIdx] = rgbFloat[p3 + 1];
+              tileInput[2 * hwTile + dIdx] = rgbFloat[p3 + 2];
+            }
+          }
+
+          const t0 = performance.now();
+          const feeds = {};
+          feeds[inName] = new ort.Tensor("float32", tileInput, [1, 3, tileSize, tileSize]);
+          let outputs = await sess.run(feeds);
+          let outData = outputs[outName].data;
+
+          // Bảo vệ chống driver WebGPU trả NaN: tự hạ sang WASM SIMD sạch sẽ
+          if (doneTiles === 0 && !isFinite(outData[0])) {
+            sess = await ensureVirtualM3MSession(true);
+            outputs = await sess.run(feeds);
+            outData = outputs[outName].data;
+          }
+          const dtMs = performance.now() - t0;
+          tileTimeSumMs += dtMs;
+
+          for (let ty = 0; ty < tileSize; ty++) {
+            const dstRow = (y0 + ty) * wp + x0;
+            const srcRow = ty * tileSize;
+            for (let tx = 0; tx < tileSize; tx++) {
+              const pIdx = srcRow + tx;
+              const wVal = hann[pIdx];
+              const dIdx = dstRow + tx;
+              accumG[dIdx] += outData[pIdx] * wVal;
+              accumR[dIdx] += outData[hwTile + pIdx] * wVal;
+              accumRE[dIdx] += outData[2 * hwTile + pIdx] * wVal;
+              accumNIR[dIdx] += outData[3 * hwTile + pIdx] * wVal;
+              weightMap[dIdx] += wVal;
+            }
+          }
+
+          doneTiles++;
+          const avgMs = (tileTimeSumMs / doneTiles).toFixed(1);
+          const tilePct = Math.round((doneTiles / totalTiles) * 100);
+          window.__virtualM3MGpuTelemetry = {
+            active: true,
+            ep: virtualM3MState.epLabel.replace(/^[^\w]+/, "").trim(),
+            msPerTile: avgMs,
+            progressPct: tilePct
+          };
+          if (typeof opts.onTileProgress === "function") {
+            opts.onTileProgress(doneTiles, totalTiles, avgMs);
+          }
+          if (doneTiles % 2 === 0 || doneTiles === totalTiles) {
+            await new Promise(function(resolve) { requestAnimationFrame(resolve); });
+          }
+        }
+      }
+
+      const nPix = w * h;
+      const gBand = new Float32Array(nPix);
+      const rBand = new Float32Array(nPix);
+      const reBand = new Float32Array(nPix);
+      const nirBand = new Float32Array(nPix);
+      const ndviArr = new Float32Array(nPix);
+      const ndreArr = new Float32Array(nPix);
+      const gndviArr = new Float32Array(nPix);
+
+      for (let y = 0; y < h; y++) {
+        const srcRow = y * wp;
+        const dstRow = y * w;
+        for (let x = 0; x < w; x++) {
+          const sIdx = srcRow + x;
+          const dIdx = dstRow + x;
+          const invW = 1.0 / Math.max(1e-6, weightMap[sIdx]);
+          const gv = Math.max(0, Math.min(1, accumG[sIdx] * invW));
+          const rv = Math.max(0, Math.min(1, accumR[sIdx] * invW));
+          const rev = Math.max(0, Math.min(1, accumRE[sIdx] * invW));
+          const nirv = Math.max(0, Math.min(1, accumNIR[sIdx] * invW));
+          gBand[dIdx] = gv;
+          rBand[dIdx] = rv;
+          reBand[dIdx] = rev;
+          nirBand[dIdx] = nirv;
+          ndviArr[dIdx] = (nirv - rv) / (nirv + rv + 1e-5);
+          ndreArr[dIdx] = (nirv - rev) / (nirv + rev + 1e-5);
+          gndviArr[dIdx] = (nirv - gv) / (nirv + gv + 1e-5);
+        }
+      }
+
+      const totalElapsedMs = Math.round(performance.now() - tAll0);
+      const avgTileMs = Number((tileTimeSumMs / Math.max(1, totalTiles)).toFixed(1));
+      const bands = { g: gBand, r: rBand, re: reBand, nir: nirBand };
+      const indices = { ndvi: ndviArr, ndre: ndreArr, gndvi: gndviArr };
+      const stats = computeDetailedSpectralStats(bands, indices, opts.exifMeta || null);
+
+      const canvases = opts.buildPreviewCanvases === false ? null : {
+        rgb: makePreviewRgbCanvas(srcCan, 1280),
+        ndvi: renderScalarMapCanvas(ndviArr, w, h, stats.ndviRange[0], stats.ndviRange[1], 1280),
+        ndre: renderScalarMapCanvas(ndreArr, w, h, stats.ndreRange[0], stats.ndreRange[1], 1280),
+        gndvi: renderScalarMapCanvas(gndviArr, w, h, stats.gndviRange[0], stats.gndviRange[1], 1280),
+        cir: renderCirCanvas(gBand, rBand, nirBand, w, h, 1280),
+        bandG: renderGrayBandCanvas(gBand, w, h, 960),
+        bandR: renderGrayBandCanvas(rBand, w, h, 960),
+        bandRE: renderGrayBandCanvas(reBand, w, h, 960),
+        bandNIR: renderGrayBandCanvas(nirBand, w, h, 960)
+      };
+
+      return {
+        width: w,
+        height: h,
+        scope: opts.scope || "overview",
+        label: opts.label || (w + "×" + h + " px"),
+        stem: opts.stem || "Virtual_M3M",
+        fileName: opts.fileName || (opts.stem || "Virtual_M3M"),
+        exifMeta: opts.exifMeta || null,
+        tileIndex: typeof opts.tileIndex === "number" ? opts.tileIndex : gridState.selectedIndex,
+        epLabel: virtualM3MState.epLabel,
+        totalElapsedMs: totalElapsedMs,
+        avgTileMs: avgTileMs,
+        totalTiles: totalTiles,
+        bands: bands,
+        indices: indices,
+        stats: stats,
+        canvases: canvases
+      };
+    }
+
+    function recordBatchStatRow(res, companionCount) {
+      const s = res.stats;
+      const row = {
+        fileName: res.fileName || res.label,
+        stem: res.stem || "Virtual_M3M",
+        width: res.width,
+        height: res.height,
+        gpsLat: s.gpsLat,
+        gpsLon: s.gpsLon,
+        absAlt: s.absAlt,
+        relAlt: s.relAlt,
+        rtkFlag: s.rtkFlag,
+        companionSpectralCount: companionCount || 0,
+        gMean: s.gMean,
+        rMean: s.rMean,
+        reMean: s.reMean,
+        nirMean: s.nirMean,
+        ndviMean: s.ndviMean,
+        ndviStd: s.ndviStd,
+        ndviP10: s.ndviP10,
+        ndviP50: s.ndviP50,
+        ndviP90: s.ndviP90,
+        ndreMean: s.ndreMean,
+        ndreStd: s.ndreStd,
+        ndreP50: s.ndreP50,
+        gndviMean: s.gndviMean,
+        vegCoverPct: s.vegCoverPct,
+        elapsedSec: Number((res.totalElapsedMs / 1000).toFixed(2))
+      };
+      const idx = virtualM3MState.batchResults.findIndex(function(r) { return r.fileName === row.fileName; });
+      if (idx >= 0) virtualM3MState.batchResults[idx] = row;
+      else virtualM3MState.batchResults.push(row);
+      return row;
+    }
+
+    function updateVirtualM3MStatsLine(stats) {
+      const statsEl = document.getElementById("m3m-stats-line");
+      if (!statsEl || !stats) return;
+      statsEl.innerHTML =
+        "NDVI: <strong>" + stats.ndviMean.toFixed(3) + "</strong>±" + (stats.ndviStd || 0).toFixed(2) +
+        " · NDRE: <strong>" + stats.ndreMean.toFixed(3) +
+        "</strong> · Phủ lúa: <strong>" + (stats.vegCoverPct || 0).toFixed(1) + "%</strong>";
+    }
+
     async function runVirtualM3MWebGPUInference() {
-      if (virtualM3MState.isRunning) return;
+      if (virtualM3MState.isRunning || virtualM3MState.isBatchRunning) return;
       if (gridState.isBlankMode && !gridState.userImage && !gridState.rawFile) {
-        updateVirtualM3MStatusUI("Chưa có ảnh! Vui lòng bấm 📂 Nạp ảnh gốc hoặc chọn dữ liệu mẫu trước.", 0);
+        updateVirtualM3MStatusUI("Chưa có ảnh! Vui lòng bấm 📷 Chọn nhiều JPG / 📂 Nạp ảnh gốc trước.", 0);
         return;
       }
 
@@ -9113,220 +10030,52 @@ grass</textarea>
       updateVirtualM3MStatusUI("Đang chuẩn bị động cơ WebGPU ONNX...", 5);
       drawOverviewAndGrid();
 
-      const tAll0 = performance.now();
       try {
-        let sess = await ensureVirtualM3MSession(false);
-        const ort = window.ort;
         const scopeSel = document.getElementById("m3m-scope-select");
-        const scope = scopeSel ? scopeSel.value : "tile_1to1";
+        const scope = scopeSel ? scopeSel.value : "overview";
         const doCalibrate = Boolean(document.getElementById("m3m-calibrate-chk") && document.getElementById("m3m-calibrate-chk").checked);
-
         const srcInfo = getVirtualM3MSourceCanvas(scope);
-        const srcCan = srcInfo.canvas;
-        const w = srcCan.width;
-        const h = srcCan.height;
-        const srcCtx = srcCan.getContext("2d");
-        const rgba = srcCtx.getImageData(0, 0, w, h).data;
-
-        const rgbFloat = new Float32Array(w * h * 3);
-        for (let i = 0; i < w * h; i++) {
-          rgbFloat[i * 3] = rgba[i * 4] / 255.0;
-          rgbFloat[i * 3 + 1] = rgba[i * 4 + 1] / 255.0;
-          rgbFloat[i * 3 + 2] = rgba[i * 4 + 2] / 255.0;
+        const activeBatchItem = (virtualM3MState.batchIndex >= 0 && virtualM3MState.batchIndex < virtualM3MState.batchItems.length)
+          ? virtualM3MState.batchItems[virtualM3MState.batchIndex]
+          : null;
+        let exifMeta = (activeBatchItem && activeBatchItem.exifMeta) || virtualM3MState.currentExifMeta;
+        if (!exifMeta && gridState.rawFile) {
+          exifMeta = await refreshCurrentImageExifMeta(gridState.rawFile);
         }
-        if (doCalibrate) {
-          calibrateP4RtkRgbInPlace(rgbFloat, w, h);
-        }
+        const rawName = (activeBatchItem && activeBatchItem.name) || gridState.userFileName || srcInfo.label;
+        const stem = String(rawName).replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9._-]/g, "_") || "Virtual_M3M";
 
-        const tileSize = 256;
-        const overlap = 48;
-        const stride = tileSize - overlap;
-        const padH = h < tileSize ? (tileSize - h) : ((stride - ((h - tileSize) % stride)) % stride);
-        const padW = w < tileSize ? (tileSize - w) : ((stride - ((w - tileSize) % stride)) % stride);
-        const hp = h + padH;
-        const wp = w + padW;
-
-        const ys = [];
-        for (let y = 0; y <= hp - tileSize; y += stride) ys.push(y);
-        if (ys[ys.length - 1] !== hp - tileSize) ys.push(hp - tileSize);
-        const xs = [];
-        for (let x = 0; x <= wp - tileSize; x += stride) xs.push(x);
-        if (xs[xs.length - 1] !== wp - tileSize) xs.push(wp - tileSize);
-
-        const totalTiles = ys.length * xs.length;
-        const hann = buildHann2D(tileSize);
-        const accumG = new Float32Array(hp * wp);
-        const accumR = new Float32Array(hp * wp);
-        const accumRE = new Float32Array(hp * wp);
-        const accumNIR = new Float32Array(hp * wp);
-        const weightMap = new Float32Array(hp * wp);
-        const tileInput = new Float32Array(3 * tileSize * tileSize);
-        const hwTile = tileSize * tileSize;
-        const inName = sess.inputNames && sess.inputNames.length ? sess.inputNames[0] : "rgb_input";
-        const outName = sess.outputNames && sess.outputNames.length ? sess.outputNames[0] : "m3m_4band_output";
-
-        let doneTiles = 0;
-        let tileTimeSumMs = 0;
-
-        for (let yi = 0; yi < ys.length; yi++) {
-          const y0 = ys[yi];
-          for (let xi = 0; xi < xs.length; xi++) {
-            const x0 = xs[xi];
-
-            for (let ty = 0; ty < tileSize; ty++) {
-              const sy = reflectIndex(y0 + ty, h);
-              const rowBase = sy * w;
-              const dstRow = ty * tileSize;
-              for (let tx = 0; tx < tileSize; tx++) {
-                const sx = reflectIndex(x0 + tx, w);
-                const p3 = (rowBase + sx) * 3;
-                const dIdx = dstRow + tx;
-                tileInput[dIdx] = rgbFloat[p3];
-                tileInput[hwTile + dIdx] = rgbFloat[p3 + 1];
-                tileInput[2 * hwTile + dIdx] = rgbFloat[p3 + 2];
-              }
-            }
-
-            const t0 = performance.now();
-            const feeds = {};
-            feeds[inName] = new ort.Tensor("float32", tileInput, [1, 3, tileSize, tileSize]);
-            let outputs = await sess.run(feeds);
-            let outData = outputs[outName].data;
-
-            // Bảo vệ chống driver WebGPU trả NaN: tự hạ sang WASM SIMD sạch sẽ
-            if (doneTiles === 0 && !isFinite(outData[0])) {
-              sess = await ensureVirtualM3MSession(true);
-              outputs = await sess.run(feeds);
-              outData = outputs[outName].data;
-            }
-            const dtMs = performance.now() - t0;
-            tileTimeSumMs += dtMs;
-
-            for (let ty = 0; ty < tileSize; ty++) {
-              const dstRow = (y0 + ty) * wp + x0;
-              const srcRow = ty * tileSize;
-              for (let tx = 0; tx < tileSize; tx++) {
-                const pIdx = srcRow + tx;
-                const wVal = hann[pIdx];
-                const dIdx = dstRow + tx;
-                accumG[dIdx] += outData[pIdx] * wVal;
-                accumR[dIdx] += outData[hwTile + pIdx] * wVal;
-                accumRE[dIdx] += outData[2 * hwTile + pIdx] * wVal;
-                accumNIR[dIdx] += outData[3 * hwTile + pIdx] * wVal;
-                weightMap[dIdx] += wVal;
-              }
-            }
-
-            doneTiles++;
+        const result = await runVirtualM3MOnCanvas(srcInfo.canvas, {
+          scope: srcInfo.scope,
+          label: srcInfo.label,
+          stem: stem,
+          fileName: rawName,
+          exifMeta: exifMeta,
+          doCalibrate: doCalibrate,
+          buildPreviewCanvases: true,
+          onTileProgress: function(doneTiles, totalTiles, avgMs) {
             const pct = 25 + Math.round((doneTiles / totalTiles) * 70);
-            const avgMs = (tileTimeSumMs / doneTiles).toFixed(1);
-            window.__virtualM3MGpuTelemetry = {
-              active: true,
-              ep: virtualM3MState.epLabel.replace(/^[^\w]+/, "").trim(),
-              msPerTile: avgMs,
-              progressPct: pct
-            };
             updateVirtualM3MStatusUI(
               virtualM3MState.epLabel + " · Ô " + doneTiles + "/" + totalTiles + " (" + avgMs + " ms/ô) · " + srcInfo.label,
               pct
             );
             drawOverviewAndGrid();
-            await new Promise(function(resolve) { requestAnimationFrame(resolve); });
           }
+        });
+
+        virtualM3MState.lastResult = result;
+        if (activeBatchItem) {
+          activeBatchItem.done = true;
+          activeBatchItem.stats = result.stats;
+          renderVirtualM3MBatchUI();
         }
-
-        const nPix = w * h;
-        const gBand = new Float32Array(nPix);
-        const rBand = new Float32Array(nPix);
-        const reBand = new Float32Array(nPix);
-        const nirBand = new Float32Array(nPix);
-        const ndviArr = new Float32Array(nPix);
-        const ndreArr = new Float32Array(nPix);
-        const gndviArr = new Float32Array(nPix);
-
-        for (let y = 0; y < h; y++) {
-          const srcRow = y * wp;
-          const dstRow = y * w;
-          for (let x = 0; x < w; x++) {
-            const sIdx = srcRow + x;
-            const dIdx = dstRow + x;
-            const invW = 1.0 / Math.max(1e-6, weightMap[sIdx]);
-            const gv = Math.max(0, Math.min(1, accumG[sIdx] * invW));
-            const rv = Math.max(0, Math.min(1, accumR[sIdx] * invW));
-            const rev = Math.max(0, Math.min(1, accumRE[sIdx] * invW));
-            const nirv = Math.max(0, Math.min(1, accumNIR[sIdx] * invW));
-            gBand[dIdx] = gv;
-            rBand[dIdx] = rv;
-            reBand[dIdx] = rev;
-            nirBand[dIdx] = nirv;
-            ndviArr[dIdx] = (nirv - rv) / (nirv + rv + 1e-5);
-            ndreArr[dIdx] = (nirv - rev) / (nirv + rev + 1e-5);
-            gndviArr[dIdx] = (nirv - gv) / (nirv + gv + 1e-5);
-          }
-        }
-
-        const ndviRng = computePercentileRange(ndviArr, 0.02, 0.98);
-        const ndreRng = computePercentileRange(ndreArr, 0.02, 0.98);
-        const gndviRng = computePercentileRange(gndviArr, 0.02, 0.98);
-        const ndviVmin = Math.min(-0.1, ndviRng[0]);
-        const ndviVmax = Math.max(0.65, ndviRng[1]);
-        const ndreVmin = Math.min(-0.05, ndreRng[0]);
-        const ndreVmax = Math.max(0.42, ndreRng[1]);
-        const gndviVmin = Math.min(-0.1, gndviRng[0]);
-        const gndviVmax = Math.max(0.60, gndviRng[1]);
-
-        const totalElapsedMs = Math.round(performance.now() - tAll0);
-        const avgTileMs = Number((tileTimeSumMs / Math.max(1, totalTiles)).toFixed(1));
-        const stats = {
-          ndviMean: arrayMean(ndviArr),
-          ndreMean: arrayMean(ndreArr),
-          gndviMean: arrayMean(gndviArr),
-          gMean: arrayMean(gBand),
-          rMean: arrayMean(rBand),
-          reMean: arrayMean(reBand),
-          nirMean: arrayMean(nirBand),
-          ndviRange: [ndviVmin, ndviVmax],
-          ndreRange: [ndreVmin, ndreVmax],
-          gndviRange: [gndviVmin, gndviVmax]
-        };
-
-        virtualM3MState.lastResult = {
-          width: w,
-          height: h,
-          scope: srcInfo.scope,
-          label: srcInfo.label,
-          tileIndex: gridState.selectedIndex,
-          epLabel: virtualM3MState.epLabel,
-          totalElapsedMs: totalElapsedMs,
-          avgTileMs: avgTileMs,
-          totalTiles: totalTiles,
-          bands: { g: gBand, r: rBand, re: reBand, nir: nirBand },
-          indices: { ndvi: ndviArr, ndre: ndreArr, gndvi: gndviArr },
-          stats: stats,
-          canvases: {
-            rgb: srcCan,
-            ndvi: renderScalarMapCanvas(ndviArr, w, h, ndviVmin, ndviVmax),
-            ndre: renderScalarMapCanvas(ndreArr, w, h, ndreVmin, ndreVmax),
-            gndvi: renderScalarMapCanvas(gndviArr, w, h, gndviVmin, gndviVmax),
-            cir: renderCirCanvas(gBand, rBand, nirBand, w, h),
-            bandG: renderGrayBandCanvas(gBand, w, h),
-            bandR: renderGrayBandCanvas(rBand, w, h),
-            bandRE: renderGrayBandCanvas(reBand, w, h),
-            bandNIR: renderGrayBandCanvas(nirBand, w, h)
-          }
-        };
-
-        const statsEl = document.getElementById("m3m-stats-line");
-        if (statsEl) {
-          statsEl.innerHTML =
-            "NDVI: <strong>" + stats.ndviMean.toFixed(3) +
-            "</strong> · NDRE: <strong>" + stats.ndreMean.toFixed(3) +
-            "</strong> · GNDVI: <strong>" + stats.gndviMean.toFixed(3) + "</strong>";
-        }
+        recordBatchStatRow(result, activeBatchItem ? activeBatchItem.companionCount : 0);
+        updateVirtualM3MStatsLine(result.stats);
+        updateVirtualM3MExifBadge(exifMeta);
         updateVirtualM3MStatusUI(
-          "✅ Hoàn tất " + w + "×" + h + " px trong " + (totalElapsedMs / 1000).toFixed(2) + "s (" + avgTileMs + " ms/ô · " + virtualM3MState.epLabel + ")",
+          "✅ Hoàn tất " + result.width + "×" + result.height + " px trong " + (result.totalElapsedMs / 1000).toFixed(2) + "s (" + result.avgTileMs + " ms/ô · " + virtualM3MState.epLabel + ")",
           100,
-          virtualM3MState.epLabel + " · " + avgTileMs + " ms/ô"
+          virtualM3MState.epLabel + " · " + result.avgTileMs + " ms/ô"
         );
       } catch (err) {
         updateVirtualM3MStatusUI("❌ Lỗi chạy ONNX: " + (err && err.message ? err.message : String(err)), 0);
@@ -9639,6 +10388,486 @@ grass</textarea>
       return buf;
     }
 
+    function encodeUtf8Bytes(str) {
+      if (typeof TextEncoder !== "undefined") {
+        return new TextEncoder().encode(String(str || ""));
+      }
+      const s = unescape(encodeURIComponent(String(str || "")));
+      const out = new Uint8Array(s.length);
+      for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+      return out;
+    }
+
+    function escapeXmlAttr(val) {
+      return String(val == null ? "" : val)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function buildM3MXmlPacket(bandSpec, w, h, exifMeta) {
+      const m = exifMeta || {};
+      const attrs = [
+        'Camera:BandName="' + escapeXmlAttr(bandSpec.bandName) + '"',
+        'Camera:CentralWavelength="' + escapeXmlAttr(bandSpec.wavelength) + '"',
+        'Camera:WavelengthFWHM="' + escapeXmlAttr(bandSpec.fwhm) + '"',
+        'Camera:BandSensitivity="1.0"',
+        'Camera:ReflectanceScale="65535"',
+        'Camera:Sentinel2Analog="' + escapeXmlAttr(bandSpec.s2Band) + '"',
+        'drone-dji:ImageSource="VirtualM3M_PhenoPhysSpectralNet_v2"',
+        'drone-dji:SourceWidth="' + w + '"',
+        'drone-dji:SourceHeight="' + h + '"'
+      ];
+      if (typeof m.gpsLat === "number" && isFinite(m.gpsLat)) attrs.push('drone-dji:GpsLatitude="' + m.gpsLat.toFixed(9) + '"');
+      if (typeof m.gpsLon === "number" && isFinite(m.gpsLon)) attrs.push('drone-dji:GpsLongitude="' + m.gpsLon.toFixed(9) + '"');
+      if (typeof m.absAlt === "number" && isFinite(m.absAlt)) attrs.push('drone-dji:AbsoluteAltitude="' + m.absAlt.toFixed(3) + '"');
+      if (typeof m.relAlt === "number" && isFinite(m.relAlt)) attrs.push('drone-dji:RelativeAltitude="' + m.relAlt.toFixed(3) + '"');
+      if (m.rtkFlag) attrs.push('drone-dji:RtkFlag="' + escapeXmlAttr(m.rtkFlag) + '"');
+      if (typeof m.rtkStdLat === "number" && isFinite(m.rtkStdLat)) attrs.push('drone-dji:RtkStdLat="' + m.rtkStdLat.toFixed(5) + '"');
+      if (typeof m.rtkStdLon === "number" && isFinite(m.rtkStdLon)) attrs.push('drone-dji:RtkStdLon="' + m.rtkStdLon.toFixed(5) + '"');
+      if (typeof m.rtkStdHgt === "number" && isFinite(m.rtkStdHgt)) attrs.push('drone-dji:RtkStdHgt="' + m.rtkStdHgt.toFixed(5) + '"');
+      if (typeof m.gimbalRoll === "number" && isFinite(m.gimbalRoll)) attrs.push('drone-dji:GimbalRollDegree="' + m.gimbalRoll.toFixed(3) + '"');
+      if (typeof m.gimbalPitch === "number" && isFinite(m.gimbalPitch)) attrs.push('drone-dji:GimbalPitchDegree="' + m.gimbalPitch.toFixed(3) + '"');
+      if (typeof m.gimbalYaw === "number" && isFinite(m.gimbalYaw)) attrs.push('drone-dji:GimbalYawDegree="' + m.gimbalYaw.toFixed(3) + '"');
+      if (typeof m.flightRoll === "number" && isFinite(m.flightRoll)) attrs.push('drone-dji:FlightRollDegree="' + m.flightRoll.toFixed(3) + '"');
+      if (typeof m.flightPitch === "number" && isFinite(m.flightPitch)) attrs.push('drone-dji:FlightPitchDegree="' + m.flightPitch.toFixed(3) + '"');
+      if (typeof m.flightYaw === "number" && isFinite(m.flightYaw)) attrs.push('drone-dji:FlightYawDegree="' + m.flightYaw.toFixed(3) + '"');
+
+      return '<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>\n' +
+        '<x:xmpmeta xmlns:x="adobe:ns:meta/">\n' +
+        ' <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n' +
+        '  <rdf:Description rdf:about=""\n' +
+        '   xmlns:Camera="http://pix4d.com/camera/1.0/"\n' +
+        '   xmlns:drone-dji="http://www.dji.com/drone-dji/1.0/"\n' +
+        '   ' + attrs.join("\n   ") + '/>\n' +
+        ' </rdf:RDF>\n' +
+        '</x:xmpmeta>\n' +
+        '<?xpacket end="w"?>';
+    }
+
+    function degToDmsRationals(degVal) {
+      const absV = Math.abs(degVal);
+      const deg = Math.floor(absV);
+      const minFloat = (absV - deg) * 60.0;
+      const min = Math.floor(minFloat);
+      const secScaled = Math.round((minFloat - min) * 60.0 * 10000.0);
+      return [
+        [deg, 1],
+        [min, 1],
+        [secScaled, 10000]
+      ];
+    }
+
+    // XUẤT FILE ĐƠN KÊNH UINT16 CHUẨN DJI MAVIC 3M (_MS_G / _MS_R / _MS_RE / _MS_NIR.TIF)
+    // KÈM XMP TAG 700 (Camera:BandName + CentralWavelength + drone-dji RTK) & GPS SUB-IFD 34853
+    // ĐỂ NẠP THẲNG VÀO DJI TERRA / AGISOFT METASHAPE / PIX4D / ODM GHÉP SO SÁNH VỆ TINH
+    function buildSingleBandM3MTiffBuffer(w, h, floatBand01, bandSpec, exifMeta) {
+      const m = exifMeta || {};
+      const hasGps = typeof m.gpsLat === "number" && isFinite(m.gpsLat) && typeof m.gpsLon === "number" && isFinite(m.gpsLon);
+      const hasAlt = hasGps && typeof m.absAlt === "number" && isFinite(m.absAlt);
+
+      const makeStr = (m.make && m.make.length >= 2) ? m.make : "DJI";
+      const modelStr = "M3M_Virtual_PhenoPhys";
+      const swStr = "UAV_GeoTIFF_Studio_PhenoPhys_v2";
+      const dtStr = (m.dateTime && m.dateTime.length >= 10)
+        ? m.dateTime.slice(0, 19)
+        : new Date().toISOString().replace("T", " ").replace(/-/g, ":").slice(0, 19);
+
+      const makeBytes = encodeUtf8Bytes(makeStr + "\0");
+      const modelBytes = encodeUtf8Bytes(modelStr + "\0");
+      const swBytes = encodeUtf8Bytes(swStr + "\0");
+      const dtBytes = encodeUtf8Bytes(dtStr + "\0");
+      const xmpBytes = encodeUtf8Bytes(buildM3MXmlPacket(bandSpec, w, h, m));
+
+      const numEntries = hasGps ? 17 : 16;
+      const ifdOffset = 8;
+      const ifdSize = 2 + numEntries * 12 + 4;
+      let cursor = ifdOffset + ifdSize;
+
+      const alloc = function(len, align) {
+        const a = align || 2;
+        cursor = (cursor + (a - 1)) & ~(a - 1);
+        const off = cursor;
+        cursor += len;
+        return off;
+      };
+
+      const makeOff = makeBytes.length > 4 ? alloc(makeBytes.length, 2) : 0;
+      const modelOff = modelBytes.length > 4 ? alloc(modelBytes.length, 2) : 0;
+      const swOff = swBytes.length > 4 ? alloc(swBytes.length, 2) : 0;
+      const dtOff = dtBytes.length > 4 ? alloc(dtBytes.length, 2) : 0;
+      const xmpOff = alloc(xmpBytes.length, 2);
+
+      let gpsIfdOff = 0, gpsLatOff = 0, gpsLonOff = 0, gpsAltOff = 0;
+      const gpsEntries = hasAlt ? 7 : 5;
+      if (hasGps) {
+        gpsIfdOff = alloc(2 + gpsEntries * 12 + 4, 4);
+        gpsLatOff = alloc(24, 4);
+        gpsLonOff = alloc(24, 4);
+        if (hasAlt) gpsAltOff = alloc(8, 4);
+      }
+
+      const pixelBytesLen = w * h * 2;
+      const dataOffset = alloc(pixelBytesLen, 4);
+
+      const buf = new ArrayBuffer(cursor);
+      const dv = new DataView(buf);
+      const u8 = new Uint8Array(buf);
+
+      dv.setUint8(0, 0x49);
+      dv.setUint8(1, 0x49);
+      dv.setUint16(2, 42, true);
+      dv.setUint32(4, ifdOffset, true);
+      dv.setUint16(ifdOffset, numEntries, true);
+
+      let pos = ifdOffset + 2;
+      function writeTag(tag, type, count, valOrOff) {
+        dv.setUint16(pos, tag, true);
+        dv.setUint16(pos + 2, type, true);
+        dv.setUint32(pos + 4, count, true);
+        dv.setUint32(pos + 8, valOrOff, true);
+        pos += 12;
+      }
+      function writeInlineBytesTag(tag, type, bytes) {
+        dv.setUint16(pos, tag, true);
+        dv.setUint16(pos + 2, type, true);
+        dv.setUint32(pos + 4, bytes.length, true);
+        for (let i = 0; i < 4; i++) {
+          u8[pos + 8 + i] = i < bytes.length ? bytes[i] : 0;
+        }
+        pos += 12;
+      }
+      function writeAsciiTag(tag, bytes, off) {
+        if (bytes.length <= 4) {
+          writeInlineBytesTag(tag, 2, bytes);
+        } else {
+          writeTag(tag, 2, bytes.length, off);
+          u8.set(bytes, off);
+        }
+      }
+
+      // Strictly ascending TIFF tag order (TIFF 6.0 spec)
+      writeTag(256, 4, 1, w); // ImageWidth
+      writeTag(257, 4, 1, h); // ImageLength
+      writeTag(258, 3, 1, 16); // BitsPerSample = 16
+      writeTag(259, 3, 1, 1); // Compression = Uncompressed
+      writeTag(262, 3, 1, 1); // Photometric = MinIsBlack
+      writeAsciiTag(271, makeBytes, makeOff); // Make
+      writeAsciiTag(272, modelBytes, modelOff); // Model
+      writeTag(273, 4, 1, dataOffset); // StripOffsets
+      writeTag(277, 3, 1, 1); // SamplesPerPixel
+      writeTag(278, 4, 1, h); // RowsPerStrip
+      writeTag(279, 4, 1, pixelBytesLen); // StripByteCounts
+      writeTag(284, 3, 1, 1); // PlanarConfiguration = Chunky
+      writeAsciiTag(305, swBytes, swOff); // Software
+      writeAsciiTag(306, dtBytes, dtOff); // DateTime
+      writeTag(339, 3, 1, 1); // SampleFormat = 1 (Unsigned integer)
+      writeTag(700, 1, xmpBytes.length, xmpOff); // XMLPacket (XMP)
+      u8.set(xmpBytes, xmpOff);
+      if (hasGps) {
+        writeTag(34853, 4, 1, gpsIfdOff); // GPSInfoIFDPointer
+      }
+      dv.setUint32(pos, 0, true);
+
+      if (hasGps) {
+        dv.setUint16(gpsIfdOff, gpsEntries, true);
+        let gpos = gpsIfdOff + 2;
+        function writeGpsTag(tag, type, count, valOrOff) {
+          dv.setUint16(gpos, tag, true);
+          dv.setUint16(gpos + 2, type, true);
+          dv.setUint32(gpos + 4, count, true);
+          dv.setUint32(gpos + 8, valOrOff, true);
+          gpos += 12;
+        }
+        function writeGpsInline(tag, type, count, b0, b1, b2, b3) {
+          dv.setUint16(gpos, tag, true);
+          dv.setUint16(gpos + 2, type, true);
+          dv.setUint32(gpos + 4, count, true);
+          u8[gpos + 8] = b0 || 0;
+          u8[gpos + 9] = b1 || 0;
+          u8[gpos + 10] = b2 || 0;
+          u8[gpos + 11] = b3 || 0;
+          gpos += 12;
+        }
+        writeGpsInline(0, 1, 4, 2, 3, 0, 0); // GPSVersionID 2.3.0.0
+        writeGpsInline(1, 2, 2, m.gpsLat >= 0 ? 78 : 83, 0, 0, 0); // 'N'/'S'
+        writeGpsTag(2, 5, 3, gpsLatOff); // GPSLatitude
+        writeGpsInline(3, 2, 2, m.gpsLon >= 0 ? 69 : 87, 0, 0, 0); // 'E'/'W'
+        writeGpsTag(4, 5, 3, gpsLonOff); // GPSLongitude
+        if (hasAlt) {
+          writeGpsInline(5, 1, 1, m.absAlt < 0 ? 1 : 0, 0, 0, 0); // GPSAltitudeRef
+          writeGpsTag(6, 5, 1, gpsAltOff); // GPSAltitude
+        }
+        dv.setUint32(gpos, 0, true);
+
+        const latDms = degToDmsRationals(m.gpsLat);
+        const lonDms = degToDmsRationals(m.gpsLon);
+        for (let k = 0; k < 3; k++) {
+          dv.setUint32(gpsLatOff + k * 8, latDms[k][0], true);
+          dv.setUint32(gpsLatOff + k * 8 + 4, latDms[k][1], true);
+          dv.setUint32(gpsLonOff + k * 8, lonDms[k][0], true);
+          dv.setUint32(gpsLonOff + k * 8 + 4, lonDms[k][1], true);
+        }
+        if (hasAlt) {
+          dv.setUint32(gpsAltOff, Math.round(Math.abs(m.absAlt) * 1000.0), true);
+          dv.setUint32(gpsAltOff + 4, 1000, true);
+        }
+      }
+
+      const nPix = w * h;
+      const isLittleEndianCpu = new Uint8Array(new Uint16Array([1]).buffer)[0] === 1;
+      if (isLittleEndianCpu) {
+        const u16 = new Uint16Array(nPix);
+        for (let i = 0; i < nPix; i++) {
+          const v = floatBand01[i];
+          u16[i] = v <= 0 ? 0 : (v >= 1 ? 65535 : Math.round(v * 65535));
+        }
+        u8.set(new Uint8Array(u16.buffer, u16.byteOffset, pixelBytesLen), dataOffset);
+      } else {
+        for (let i = 0; i < nPix; i++) {
+          const v = floatBand01[i];
+          dv.setUint16(dataOffset + i * 2, v <= 0 ? 0 : (v >= 1 ? 65535 : Math.round(v * 65535)), true);
+        }
+      }
+      return buf;
+    }
+
+    // PURE-JS PKZIP STORE ARCHIVE BUILDER (0 PHỤ THUỘC NGOÀI, TỐC ĐỘ GHI TỨC THÌ)
+    let _zipCrcTable = null;
+    function crc32Bytes(u8) {
+      if (!_zipCrcTable) {
+        _zipCrcTable = new Uint32Array(256);
+        for (let n = 0; n < 256; n++) {
+          let c = n;
+          for (let k = 0; k < 8; k++) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          }
+          _zipCrcTable[n] = c >>> 0;
+        }
+      }
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < u8.length; i++) {
+        crc = _zipCrcTable[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function buildStoreZipBuffer(entries) {
+      const prepared = entries.map(function(ent) {
+        const nameBytes = encodeUtf8Bytes(ent.name);
+        const dataBytes = ent.bytes instanceof Uint8Array ? ent.bytes : new Uint8Array(ent.bytes);
+        return {
+          nameBytes: nameBytes,
+          dataBytes: dataBytes,
+          crc: crc32Bytes(dataBytes)
+        };
+      });
+
+      let localTotal = 0;
+      let centralTotal = 0;
+      prepared.forEach(function(p) {
+        p.localOffset = localTotal;
+        localTotal += 30 + p.nameBytes.length + p.dataBytes.length;
+        centralTotal += 46 + p.nameBytes.length;
+      });
+
+      const out = new Uint8Array(localTotal + centralTotal + 22);
+      const dv = new DataView(out.buffer);
+      let pos = 0;
+
+      prepared.forEach(function(p) {
+        dv.setUint32(pos, 0x04034B50, true);
+        dv.setUint16(pos + 4, 20, true); // version needed
+        dv.setUint16(pos + 6, 0x0800, true); // UTF-8 flag
+        dv.setUint16(pos + 8, 0, true); // STORE
+        dv.setUint16(pos + 10, 0, true);
+        dv.setUint16(pos + 12, 0, true);
+        dv.setUint32(pos + 14, p.crc, true);
+        dv.setUint32(pos + 18, p.dataBytes.length, true);
+        dv.setUint32(pos + 22, p.dataBytes.length, true);
+        dv.setUint16(pos + 26, p.nameBytes.length, true);
+        dv.setUint16(pos + 28, 0, true);
+        pos += 30;
+        out.set(p.nameBytes, pos);
+        pos += p.nameBytes.length;
+        out.set(p.dataBytes, pos);
+        pos += p.dataBytes.length;
+      });
+
+      const cdStart = pos;
+      prepared.forEach(function(p) {
+        dv.setUint32(pos, 0x02014B50, true);
+        dv.setUint16(pos + 4, 20, true);
+        dv.setUint16(pos + 6, 20, true);
+        dv.setUint16(pos + 8, 0x0800, true);
+        dv.setUint16(pos + 10, 0, true);
+        dv.setUint16(pos + 12, 0, true);
+        dv.setUint16(pos + 14, 0, true);
+        dv.setUint32(pos + 16, p.crc, true);
+        dv.setUint32(pos + 20, p.dataBytes.length, true);
+        dv.setUint32(pos + 24, p.dataBytes.length, true);
+        dv.setUint16(pos + 28, p.nameBytes.length, true);
+        dv.setUint16(pos + 30, 0, true);
+        dv.setUint16(pos + 32, 0, true);
+        dv.setUint16(pos + 34, 0, true);
+        dv.setUint16(pos + 36, 0, true);
+        dv.setUint32(pos + 38, 0, true);
+        dv.setUint32(pos + 42, p.localOffset, true);
+        pos += 46;
+        out.set(p.nameBytes, pos);
+        pos += p.nameBytes.length;
+      });
+
+      dv.setUint32(pos, 0x06054B50, true);
+      dv.setUint16(pos + 4, 0, true);
+      dv.setUint16(pos + 6, 0, true);
+      dv.setUint16(pos + 8, prepared.length, true);
+      dv.setUint16(pos + 10, prepared.length, true);
+      dv.setUint32(pos + 12, centralTotal, true);
+      dv.setUint32(pos + 16, cdStart, true);
+      dv.setUint16(pos + 20, 0, true);
+      return out.buffer;
+    }
+
+    function triggerBrowserBlobDownload(bufferOrBlob, mimeType, fileName) {
+      const blob = bufferOrBlob instanceof Blob ? bufferOrBlob : new Blob([bufferOrBlob], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function() { URL.revokeObjectURL(url); }, 3000);
+    }
+
+    function buildVirtualM3MBatchCsvString(rows) {
+      const header = [
+        "file_name",
+        "width",
+        "height",
+        "gps_lat",
+        "gps_lon",
+        "abs_alt_m",
+        "rel_alt_m",
+        "rtk_flag",
+        "companion_spectral_files",
+        "mean_G_560nm_S2B3",
+        "mean_R_650nm_S2B4",
+        "mean_RE_730nm_S2B6",
+        "mean_NIR_860nm_S2B8A",
+        "ndvi_mean",
+        "ndvi_std",
+        "ndvi_p10",
+        "ndvi_p50",
+        "ndvi_p90",
+        "ndre_mean",
+        "ndre_std",
+        "ndre_p50",
+        "gndvi_mean",
+        "veg_cover_pct_ndvi_ge_035",
+        "elapsed_sec"
+      ];
+      const fmt = function(v, d) {
+        return (typeof v === "number" && isFinite(v)) ? v.toFixed(d) : "";
+      };
+      const lines = [header.join(",")];
+      (rows || []).forEach(function(r) {
+        const vals = [
+          '"' + String(r.fileName || "").replace(/"/g, '""') + '"',
+          r.width || "",
+          r.height || "",
+          fmt(r.gpsLat, 8),
+          fmt(r.gpsLon, 8),
+          fmt(r.absAlt, 3),
+          fmt(r.relAlt, 3),
+          '"' + String(r.rtkFlag || "").replace(/"/g, '""') + '"',
+          r.companionSpectralCount || 0,
+          fmt(r.gMean, 5),
+          fmt(r.rMean, 5),
+          fmt(r.reMean, 5),
+          fmt(r.nirMean, 5),
+          fmt(r.ndviMean, 5),
+          fmt(r.ndviStd, 5),
+          fmt(r.ndviP10, 5),
+          fmt(r.ndviP50, 5),
+          fmt(r.ndviP90, 5),
+          fmt(r.ndreMean, 5),
+          fmt(r.ndreStd, 5),
+          fmt(r.ndreP50, 5),
+          fmt(r.gndviMean, 5),
+          fmt(r.vegCoverPct, 2),
+          fmt(r.elapsedSec, 2)
+        ];
+        lines.push(vals.join(","));
+      });
+      return "\uFEFF" + lines.join("\r\n") + "\r\n";
+    }
+
+    function exportVirtualM3MBatchCsv() {
+      let rows = virtualM3MState.batchResults.slice();
+      if (!rows.length && virtualM3MState.lastResult) {
+        rows = [recordBatchStatRow(virtualM3MState.lastResult, 0)];
+      }
+      if (!rows.length) {
+        updateVirtualM3MStatusUI("⚠️ Chưa có kết quả phổ để xuất CSV. Hãy chạy WebGPU ít nhất 1 ảnh trước.", 0);
+        return null;
+      }
+      const csvText = buildVirtualM3MBatchCsvString(rows);
+      const fileName = "Virtual_M3M_Batch_Stats_Satellite_Compare.csv";
+      triggerBrowserBlobDownload(new Blob([csvText], { type: "text/csv;charset=utf-8;" }), "text/csv", fileName);
+      updateVirtualM3MStatusUI("📊 Đã xuất " + fileName + " (" + rows.length + " ảnh · đồng hệ bước sóng Sentinel-2 B3/B4/B6/B8A).", 100);
+      return { filename: fileName, rowCount: rows.length };
+    }
+
+    function buildInterleaved4BandFloat32(bands, w, h) {
+      const interleaved = new Float32Array(w * h * 4);
+      const g = bands.g, r = bands.r, re = bands.re, nir = bands.nir;
+      for (let i = 0; i < w * h; i++) {
+        interleaved[i * 4] = g[i];
+        interleaved[i * 4 + 1] = r[i];
+        interleaved[i * 4 + 2] = re[i];
+        interleaved[i * 4 + 3] = nir[i];
+      }
+      return interleaved;
+    }
+
+    function exportVirtualM3MStitchFiles() {
+      const res = virtualM3MState.lastResult;
+      if (!res) {
+        runVirtualM3MWebGPUInference();
+        return null;
+      }
+      const stem = (res.stem || "Virtual_M3M").replace(/[^a-zA-Z0-9._-]/g, "_");
+      const entries = M3M_BAND_SPECS.map(function(spec) {
+        const tifBuf = buildSingleBandM3MTiffBuffer(res.width, res.height, res.bands[spec.key], spec, res.exifMeta);
+        return {
+          name: stem + spec.suffix,
+          bytes: new Uint8Array(tifBuf)
+        };
+      });
+      const readmeTxt =
+        "VIRTUAL MAVIC 3M 4-BAND STITCH PACKAGE (PhenoPhysSpectralNet v2)\n" +
+        "Source image: " + (res.fileName || stem) + " (" + res.width + "x" + res.height + " px)\n" +
+        "Files:\n" +
+        "  - " + stem + "_MS_G.TIF   (Green 560 nm, FWHM 16 nm, Uint16 = reflectance * 65535)\n" +
+        "  - " + stem + "_MS_R.TIF   (Red 650 nm, FWHM 16 nm, Uint16 = reflectance * 65535)\n" +
+        "  - " + stem + "_MS_RE.TIF  (RedEdge 730 nm, FWHM 16 nm, Uint16 = reflectance * 65535)\n" +
+        "  - " + stem + "_MS_NIR.TIF (NIR 860 nm, FWHM 26 nm, Uint16 = reflectance * 65535)\n" +
+        "Embedded Metadata: XMP Tag 700 (Camera:BandName/CentralWavelength + drone-dji RTK) & TIFF GPS IFD 34853.\n" +
+        "Usage: Import directly into Agisoft Metashape (Multi-camera system), Pix4Dfields/Pix4Dmapper, ODM, or QGIS to stitch and compare against Sentinel-2 (B3/B4/B6/B8A).\n";
+      entries.push({ name: "README_M3M_STITCH.txt", bytes: encodeUtf8Bytes(readmeTxt) });
+      const zipBuf = buildStoreZipBuffer(entries);
+      const zipName = stem + "_M3M_4Files_Stitch.zip";
+      triggerBrowserBlobDownload(zipBuf, "application/zip", zipName);
+      updateVirtualM3MStatusUI(
+        "🧩 Đã xuất " + zipName + " (4 file _MS_G/R/RE/NIR.TIF Uint16 + GPS/XMP · " + (zipBuf.byteLength / (1024 * 1024)).toFixed(2) + " MB)",
+        100
+      );
+      return { filename: zipName, byteLength: zipBuf.byteLength, fileCount: 4 };
+    }
+
     function exportVirtualM3MGeoTiff(kind) {
       const res = virtualM3MState.lastResult;
       if (!res) {
@@ -9658,37 +10887,226 @@ grass</textarea>
         tieX += colIdx * (gridState.strideX || 717) * gsdX;
         tieY -= rowIdx * (gridState.strideY || 717) * gsdY;
       }
+      const stem = (res.stem || "Virtual_M3M").replace(/[^a-zA-Z0-9._-]/g, "_");
 
       let tiffBuf;
       let fileName;
       if (kind === "ndvi" || kind === "ndre") {
         const arr = kind === "ndre" ? res.indices.ndre : res.indices.ndvi;
         tiffBuf = buildFloat32GeoTiffBuffer(w, h, 1, arr, tieX, tieY, gsdX, gsdY);
-        fileName = "Virtual_M3M_" + kind.toUpperCase() + "_VN2000.tif";
+        fileName = stem + "_Virtual_M3M_" + kind.toUpperCase() + ".tif";
       } else {
-        const interleaved = new Float32Array(w * h * 4);
-        const g = res.bands.g, r = res.bands.r, re = res.bands.re, nir = res.bands.nir;
-        for (let i = 0; i < w * h; i++) {
-          interleaved[i * 4] = g[i];
-          interleaved[i * 4 + 1] = r[i];
-          interleaved[i * 4 + 2] = re[i];
-          interleaved[i * 4 + 3] = nir[i];
-        }
+        const interleaved = buildInterleaved4BandFloat32(res.bands, w, h);
         tiffBuf = buildFloat32GeoTiffBuffer(w, h, 4, interleaved, tieX, tieY, gsdX, gsdY);
-        fileName = "Virtual_M3M_4Band_G_R_RE_NIR_VN2000.tif";
+        fileName = stem + "_Virtual_M3M_4Band_G_R_RE_NIR.tif";
       }
 
-      const blob = new Blob([tiffBuf], { type: "image/tiff" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(function() { URL.revokeObjectURL(url); }, 2500);
-      updateVirtualM3MStatusUI("📥 Đã xuất " + fileName + " (" + (tiffBuf.byteLength / (1024 * 1024)).toFixed(2) + " MB · Float32 VN2000)", 100);
+      triggerBrowserBlobDownload(tiffBuf, "image/tiff", fileName);
+      updateVirtualM3MStatusUI("📥 Đã xuất " + fileName + " (" + (tiffBuf.byteLength / (1024 * 1024)).toFixed(2) + " MB · Float32)", 100);
       return { filename: fileName, byteLength: tiffBuf.byteLength };
+    }
+
+    async function writeBytesToDirHandle(dirHandle, subFolderName, fileName, dataBufOrStr) {
+      let targetDir = dirHandle;
+      if (subFolderName) {
+        targetDir = await dirHandle.getDirectoryHandle(subFolderName, { create: true });
+      }
+      const fh = await targetDir.getFileHandle(fileName, { create: true });
+      const writable = await fh.createWritable();
+      await writable.write(dataBufOrStr);
+      await writable.close();
+    }
+
+    async function runVirtualM3MBatchQueue() {
+      if (virtualM3MState.isRunning || virtualM3MState.isBatchRunning) return;
+      if (!virtualM3MState.batchItems.length) {
+        if (gridState.rawFile) {
+          ingestFilesIntoVirtualM3MBatch([gridState.rawFile], { autoSwitchToM3M: true });
+        } else {
+          updateVirtualM3MStatusUI("⚠️ Chưa có ảnh raw nào trong danh sách! Bấm 📷 Chọn nhiều JPG hoặc 📂 Chọn thư mục bay.", 0);
+          return;
+        }
+      }
+
+      if (gridState.centerStageMode !== "virtual_m3m") {
+        switchCenterStageMode("virtual_m3m");
+      }
+
+      const items = virtualM3MState.batchItems;
+      const exportModeEl = document.getElementById("m3m-export-mode-select");
+      const exportMode = exportModeEl ? exportModeEl.value : "both";
+      const maxSide = getSelectedM3MMaxSide();
+      const doCalibrate = Boolean(document.getElementById("m3m-calibrate-chk") && document.getElementById("m3m-calibrate-chk").checked);
+
+      // Ưu tiên chọn thư mục đích 1 lần trên Chrome/Edge để ghi thẳng ra ổ cứng (không tràn RAM khi chạy 200-500 ảnh)
+      let outDirHandle = null;
+      if (typeof window.showDirectoryPicker === "function") {
+        try {
+          outDirHandle = await window.showDirectoryPicker({ mode: "readwrite" });
+        } catch (_cancelErr) {
+          outDirHandle = null;
+        }
+      }
+
+      virtualM3MState.isBatchRunning = true;
+      virtualM3MState.batchStopRequested = false;
+      updateVirtualM3MStatusUI(
+        "🚀 Bắt đầu chạy Batch " + items.length + " ảnh raw (" + (outDirHandle ? "ghi thẳng thư mục đích" : "đóng gói ZIP tự động") + ")...",
+        2
+      );
+
+      let zipEntries = [];
+      let zipAccumBytes = 0;
+      let zipPartIdx = 1;
+      const ZIP_FLUSH_LIMIT = 240 * 1024 * 1024;
+      let processedCount = 0;
+
+      function flushZipChunkIfNeeded(forceFlush) {
+        if (outDirHandle || !zipEntries.length) return;
+        if (forceFlush || zipAccumBytes >= ZIP_FLUSH_LIMIT) {
+          const zBuf = buildStoreZipBuffer(zipEntries);
+          const zName = "Virtual_M3M_Batch_Part" + String(zipPartIdx).padStart(2, "0") + ".zip";
+          triggerBrowserBlobDownload(zBuf, "application/zip", zName);
+          zipPartIdx++;
+          zipEntries = [];
+          zipAccumBytes = 0;
+        }
+      }
+
+      try {
+        await ensureVirtualM3MSession(false);
+        const gsdX = Number(gridState.gsdX) || 0.015;
+        const gsdY = Number(gridState.gsdY) || 0.015;
+        const tieX = Number(gridState.baseX) || 572184.45;
+        const tieY = Number(gridState.baseY) || 1181420.18;
+
+        for (let i = 0; i < items.length; i++) {
+          if (virtualM3MState.batchStopRequested) break;
+          const item = items[i];
+          virtualM3MState.batchIndex = i;
+          if (!item.exifMeta) {
+            item.exifMeta = await readExifMetaFromFile(item.file);
+          }
+          virtualM3MState.currentExifMeta = item.exifMeta;
+          updateVirtualM3MExifBadge(item.exifMeta);
+
+          const basePct = Math.round((i / items.length) * 100);
+          updateVirtualM3MStatusUI(
+            "🚀 [" + (i + 1) + "/" + items.length + "] Đang giải mã " + item.name + "...",
+            basePct
+          );
+
+          const decoded = await decodeImageFileToCanvas(item.file, maxSide);
+          const isLastOrPreview = (i === items.length - 1 || items.length <= 20 || i % 3 === 0);
+          const res = await runVirtualM3MOnCanvas(decoded.canvas, {
+            scope: "overview",
+            label: item.name + " (" + decoded.canvas.width + "×" + decoded.canvas.height + " px)",
+            stem: item.stem.replace(/[^a-zA-Z0-9._-]/g, "_"),
+            fileName: item.name,
+            exifMeta: item.exifMeta,
+            doCalibrate: doCalibrate,
+            buildPreviewCanvases: isLastOrPreview,
+            onTileProgress: function(doneTiles, totalTiles, avgMs) {
+              const overallPct = Math.round(((i + doneTiles / Math.max(1, totalTiles)) / items.length) * 100);
+              updateVirtualM3MStatusUI(
+                "🚀 [" + (i + 1) + "/" + items.length + "] " + item.name + " · Ô " + doneTiles + "/" + totalTiles + " (" + avgMs + " ms/ô)",
+                overallPct
+              );
+            }
+          });
+
+          const stem = res.stem;
+          // 1. Xuất 4 file đơn kênh chuẩn Mavic 3M (_MS_G / _MS_R / _MS_RE / _MS_NIR.TIF + GPS/XMP) để ghép bản đồ so sánh vệ tinh
+          if (exportMode === "stitch_m3m" || exportMode === "both") {
+            for (let b = 0; b < M3M_BAND_SPECS.length; b++) {
+              const spec = M3M_BAND_SPECS[b];
+              const tifBuf = buildSingleBandM3MTiffBuffer(res.width, res.height, res.bands[spec.key], spec, item.exifMeta);
+              const outName = stem + spec.suffix;
+              if (outDirHandle) {
+                await writeBytesToDirHandle(outDirHandle, "M3M_Stitch_4Files", outName, tifBuf);
+              } else {
+                const u8 = new Uint8Array(tifBuf);
+                zipEntries.push({ name: "M3M_Stitch_4Files/" + outName, bytes: u8 });
+                zipAccumBytes += u8.byteLength;
+              }
+            }
+          }
+
+          // 2. Xuất Float32 4-band + NDVI + NDRE để phân tích chính xác từng pixel trên từng ảnh raw lẻ
+          if (exportMode === "analysis_4band" || exportMode === "both") {
+            const interleaved = buildInterleaved4BandFloat32(res.bands, res.width, res.height);
+            const buf4 = buildFloat32GeoTiffBuffer(res.width, res.height, 4, interleaved, tieX, tieY, gsdX, gsdY);
+            const bufNdvi = buildFloat32GeoTiffBuffer(res.width, res.height, 1, res.indices.ndvi, tieX, tieY, gsdX, gsdY);
+            const bufNdre = buildFloat32GeoTiffBuffer(res.width, res.height, 1, res.indices.ndre, tieX, tieY, gsdX, gsdY);
+            const f4 = stem + "_M3M_4Band_Float32.tif";
+            const fNdvi = stem + "_NDVI_Float32.tif";
+            const fNdre = stem + "_NDRE_Float32.tif";
+            if (outDirHandle) {
+              await writeBytesToDirHandle(outDirHandle, "M3M_Analysis_Float32", f4, buf4);
+              await writeBytesToDirHandle(outDirHandle, "M3M_Analysis_Float32", fNdvi, bufNdvi);
+              await writeBytesToDirHandle(outDirHandle, "M3M_Analysis_Float32", fNdre, bufNdre);
+            } else {
+              const u4 = new Uint8Array(buf4);
+              const uNdvi = new Uint8Array(bufNdvi);
+              const uNdre = new Uint8Array(bufNdre);
+              zipEntries.push({ name: "M3M_Analysis_Float32/" + f4, bytes: u4 });
+              zipEntries.push({ name: "M3M_Analysis_Float32/" + fNdvi, bytes: uNdvi });
+              zipEntries.push({ name: "M3M_Analysis_Float32/" + fNdre, bytes: uNdre });
+              zipAccumBytes += u4.byteLength + uNdvi.byteLength + uNdre.byteLength;
+            }
+          }
+
+          item.done = true;
+          item.stats = res.stats;
+          recordBatchStatRow(res, item.companionCount);
+          processedCount++;
+          updateVirtualM3MStatsLine(res.stats);
+
+          if (res.canvases) {
+            virtualM3MState.lastResult = res;
+            drawOverviewAndGrid();
+          } else {
+            // Giải phóng mảng lớn ngay sau khi đã ghi ra ổ cứng
+            res.bands = null;
+            res.indices = null;
+          }
+          decoded.canvas.width = 0;
+          decoded.canvas.height = 0;
+
+          renderVirtualM3MBatchUI();
+          flushZipChunkIfNeeded(false);
+          await new Promise(function(resolve) { setTimeout(resolve, 10); });
+        }
+
+        // Ghi bảng CSV tổng hợp thống kê từng ảnh raw + GPS đối chiếu vệ tinh Sentinel-2
+        if (virtualM3MState.batchResults.length) {
+          const csvStr = buildVirtualM3MBatchCsvString(virtualM3MState.batchResults);
+          const csvName = "Virtual_M3M_Batch_Stats_Satellite_Compare.csv";
+          if (outDirHandle) {
+            await writeBytesToDirHandle(outDirHandle, "", csvName, encodeUtf8Bytes(csvStr));
+          } else {
+            const csvBytes = encodeUtf8Bytes(csvStr);
+            zipEntries.push({ name: csvName, bytes: csvBytes });
+            zipAccumBytes += csvBytes.byteLength;
+          }
+        }
+        flushZipChunkIfNeeded(true);
+
+        const stoppedTxt = virtualM3MState.batchStopRequested ? " (đã dừng theo yêu cầu)" : "";
+        updateVirtualM3MStatusUI(
+          "✅ Hoàn tất Batch " + processedCount + "/" + items.length + " ảnh raw" + stoppedTxt +
+          (outDirHandle ? " · Đã ghi trực tiếp vào thư mục đích + CSV vệ tinh." : " · Đã tải gói ZIP + CSV vệ tinh."),
+          100
+        );
+      } catch (err) {
+        updateVirtualM3MStatusUI("❌ Lỗi chạy Batch: " + (err && err.message ? err.message : String(err)), 0);
+      } finally {
+        virtualM3MState.isBatchRunning = false;
+        virtualM3MState.batchStopRequested = false;
+        window.__virtualM3MGpuTelemetry = { active: false };
+        renderVirtualM3MBatchUI();
+        drawOverviewAndGrid();
+      }
     }
 
     function exportVirtualM3MPng() {
@@ -9702,9 +11120,10 @@ grass</textarea>
         ? document.getElementById("overview-canvas")
         : (res.canvases[layer] || res.canvases.ndvi);
       if (!srcCan) return;
+      const stem = (res.stem || "Virtual_M3M").replace(/[^a-zA-Z0-9._-]/g, "_");
       const a = document.createElement("a");
       a.href = srcCan.toDataURL("image/png");
-      a.download = "Virtual_M3M_" + layer.toUpperCase() + ".png";
+      a.download = stem + "_" + layer.toUpperCase() + ".png";
       document.body.appendChild(a);
       a.click();
       a.remove();
