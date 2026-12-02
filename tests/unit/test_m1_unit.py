@@ -922,6 +922,27 @@ class TestRound3KeyManagementAndAutoTPUM3(unittest.TestCase):
                 srv.shutdown()
                 srv.server_close()
 
+    def test_persistent_session_reload_and_remembered_quick_login(self) -> None:
+        html = (PROJECT_ROOT / "MO_WEB_NHAN_DIEN_NGAY.html").read_text(encoding="utf-8")
+        ui_html = (PROJECT_ROOT / "ui" / "index.html").read_text(encoding="utf-8")
+        worker_js = (PROJECT_ROOT / "deploy" / "cloudflare_worker_thietbibachkhoa.js").read_text(encoding="utf-8")
+        self.assertEqual(html, ui_html)
+        for token in (
+            "UAV_ACTIVE_SESSION_KEY_V1",
+            "UAV_REMEMBERED_LOGIN_V1",
+            'id="btn-logout"',
+            'id="btn-quick-login"',
+            'id="quick-login-section"',
+            'id="manual-login-fields"',
+            'id="auto-login-status-box"',
+            "function initAuthSessionOnBoot()",
+            "async function loginWithRememberedKey()",
+            "function forgetRememberedLogin()",
+            "initAuthSessionOnBoot();",
+        ):
+            self.assertIn(token, html)
+            self.assertIn(token, worker_js)
+
 
 if __name__ == "__main__":
     unittest.main()

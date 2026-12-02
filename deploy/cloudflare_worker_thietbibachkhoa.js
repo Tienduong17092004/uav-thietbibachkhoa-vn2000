@@ -373,10 +373,14 @@ function renderPortalHtml() {
        1. CỔNG KHÓA ĐĂNG NHẬP DUY NHẤT 1 Ô NHẬP KEY (ẨN MỌI THỨ KHÁC KHI CHƯA NHẬP KEY)
        ========================================================================= */
     #login-gate-wrapper {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
       padding: 20px;
       background: radial-gradient(circle at 50% 25%, #ffffff 0%, #e7efeb 100%);
     }
@@ -417,13 +421,99 @@ function renderPortalHtml() {
       background: #ffffff;
       color: var(--ink-pure);
       font-size: 14px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       outline: none;
       text-align: center;
     }
     .login-input:focus {
       border-color: var(--accent-emerald);
       box-shadow: 0 0 0 3px rgba(0, 153, 102, 0.15);
+    }
+    .login-remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin: 0 0 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .remembered-login-card {
+      background: #f0fdf7;
+      border: 1px solid #a7f3d0;
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+    .remembered-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .remembered-role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .login-secondary-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .login-link-btn {
+      min-height: 28px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8faf9;
+      color: var(--ink-secondary);
+      cursor: pointer;
+    }
+    .login-link-btn:hover {
+      background: #ecf7f2;
+      border-color: var(--accent-emerald);
+      color: var(--accent-mint);
+    }
+    .login-link-btn.danger {
+      color: #b42318;
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+    .login-link-btn.danger:hover {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #991b1b;
+    }
+    #auto-login-status-box {
+      padding: 16px 10px;
+      margin-bottom: 6px;
+      border-radius: 8px;
+      background: #f0fdf7;
+      border: 1px solid #a7f3d0;
+      color: #065f46;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    #btn-logout:hover {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #b42318;
     }
     .login-btn {
       width: 100%;
@@ -1542,7 +1632,7 @@ function renderPortalHtml() {
 <body>
 
   <!-- =========================================================================
-       MÀN HÌNH 1 Ô NHẬP KEY DUY NHẤT (ẨN TOÀN BỘ GIAO DIỆN STUDIO KHI CHƯA NHẬP KEY)
+       CỔNG ĐĂNG NHẬP (TỰ NHỚ PHIÊN KHI RELOAD · ĐĂNG NHẬP LẦN SAU KHÔNG HỎI KEY)
        ========================================================================= -->
   <div id="login-gate-wrapper">
     <div class="login-box" id="key-login-section">
@@ -1553,8 +1643,42 @@ function renderPortalHtml() {
           <span style="font-size:11.5px;color:#62736a">Chuẩn bị dữ liệu ảnh địa lý · VN2000</span>
         </div>
       </div>
-      <input id="key-input" class="login-input" type="password" placeholder="Nhập Key truy cập..." autocomplete="off" onkeydown="if(event.key==='Enter') verifyLogin()" />
-      <button type="button" id="btn-login" class="login-btn" onclick="verifyLogin()">Mở Giao Diện UAV GeoTIFF Studio</button>
+
+      <!-- Chế độ 0: Tự khôi phục phiên khi Reload / F5 -->
+      <div id="auto-login-status-box" style="display:none;">
+        ⏳ Đang khôi phục phiên đăng nhập...
+      </div>
+
+      <!-- Chế độ 1: Đã từng đăng nhập trên trình duyệt này -> Bấm Login vào ngay không hỏi Key -->
+      <div id="quick-login-section" style="display:none;">
+        <div class="remembered-login-card">
+          <div class="remembered-badge-row">
+            <span id="remembered-role-pill" class="remembered-role-pill">✅ Đã xác thực</span>
+            <code id="remembered-key-mask" style="font-size:11.5px;color:#065f46;background:#dcfce7;padding:1px 6px;border-radius:4px;">—</code>
+          </div>
+          <div id="remembered-recipient-name" style="font-size:13px;font-weight:700;color:#0b1410;margin-top:5px;">Thiết bị đã ghi nhớ đăng nhập</div>
+          <div style="font-size:11.5px;color:#43544b;margin-top:2px;">Lần đăng nhập trước đã được lưu — bấm <strong>Login</strong> để vào ngay, không cần nhập lại Key.</div>
+        </div>
+        <button type="button" id="btn-quick-login" class="login-btn" onclick="loginWithRememberedKey()">🔓 Login · Vào UAV GeoTIFF Studio</button>
+        <div class="login-secondary-actions">
+          <button type="button" id="btn-switch-key" class="login-link-btn" onclick="showManualKeyLoginForm()">🔑 Nhập Key khác</button>
+          <button type="button" id="btn-forget-key" class="login-link-btn danger" onclick="forgetRememberedLogin()">🗑️ Quên Key này</button>
+        </div>
+      </div>
+
+      <!-- Chế độ 2: Chưa từng đăng nhập (hoặc chọn Đổi Key khác) -> Nhập Key -->
+      <div id="manual-login-fields">
+        <input id="key-input" class="login-input" type="password" placeholder="Nhập Key truy cập..." autocomplete="off" onkeydown="if(event.key==='Enter') verifyLogin()" />
+        <label class="login-remember-row">
+          <input type="checkbox" id="remember-device-chk" checked style="width:15px;height:15px;min-height:15px;margin:0;accent-color:#009966;" />
+          <span>Ghi nhớ trình duyệt này (Reload &amp; Login lần sau không hỏi Key)</span>
+        </label>
+        <button type="button" id="btn-login" class="login-btn" onclick="verifyLogin()">🔓 Login · Mở UAV GeoTIFF Studio</button>
+        <div id="back-to-quick-login-wrap" class="login-secondary-actions" style="display:none;">
+          <button type="button" class="login-link-btn" onclick="renderLoginGateView(false)">← Quay lại Login nhanh (không cần nhập Key)</button>
+        </div>
+      </div>
+
       <div id="login-error-msg"></div>
     </div>
   </div>
@@ -1580,7 +1704,7 @@ function renderPortalHtml() {
         <span class="local-badge" id="user-role-badge"><span aria-hidden="true"></span>Local</span>
         <span id="user-name-label" style="display:none;">Admin</span>
         <button type="button" onclick="toggleTaskMgrCard()">🖥️ Phần cứng</button>
-        <button type="button" onclick="logoutSession()">🔒 Khóa Key</button>
+        <button type="button" id="btn-logout" onclick="logoutSession()" title="Đăng xuất (lần Login tiếp theo trên trình duyệt này không cần nhập lại Key)">🚪 Log out</button>
       </div>
     </header>
 
@@ -7404,8 +7528,10 @@ grass</textarea>
     }
 
     function resetInMemoryKeyState() {
-      gridState.isBlankMode = false;
+      gridState.isBlankMode = true;
+      gridState.explicitPresetChosen = false;
       gridState.isCustomOriginalFile = false;
+      gridState.userImage = null;
       gridState.userFileName = "";
       gridState.rawFile = null;
       gridState.parsedTiffHeader = null;
@@ -8243,16 +8369,162 @@ grass</textarea>
       }, { passive: false });
     })();
 
-    async function verifyLogin() {
-      const k = document.getElementById("key-input").value.trim();
-      const errEl = document.getElementById("login-error-msg");
-      if (!k) {
-        errEl.textContent = "Vui lòng nhập Key truy cập trước khi mở giao diện!";
-        return;
+    const AUTH_ACTIVE_SESSION_STORAGE_KEY = "UAV_ACTIVE_SESSION_KEY_V1";
+    const AUTH_REMEMBERED_LOGIN_STORAGE_KEY = "UAV_REMEMBERED_LOGIN_V1";
+
+    function maskAccessKey(rawKey) {
+      const s = String(rawKey || "").trim();
+      if (!s) return "—";
+      if (s.length <= 8) return s.slice(0, 2) + "…" + s.slice(-2);
+      return s.slice(0, 6) + "…" + s.slice(-4);
+    }
+
+    function readStoredActiveSession() {
+      try {
+        const raw = localStorage.getItem(AUTH_ACTIVE_SESSION_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.key === "string" && parsed.key.trim()) {
+          return parsed;
+        }
+      } catch (_e) {}
+      return null;
+    }
+
+    function writeStoredActiveSession(rawKey) {
+      try {
+        localStorage.setItem(AUTH_ACTIVE_SESSION_STORAGE_KEY, JSON.stringify({
+          key: String(rawKey || "").trim(),
+          loggedInAt: Date.now()
+        }));
+      } catch (_e) {}
+    }
+
+    function clearStoredActiveSession() {
+      try {
+        localStorage.removeItem(AUTH_ACTIVE_SESSION_STORAGE_KEY);
+      } catch (_e) {}
+    }
+
+    function readRememberedLogin() {
+      try {
+        const raw = localStorage.getItem(AUTH_REMEMBERED_LOGIN_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.key === "string" && parsed.key.trim()) {
+          return parsed;
+        }
+      } catch (_e) {}
+      return null;
+    }
+
+    function writeRememberedLogin(rawKey, authData) {
+      const k = String(rawKey || "").trim();
+      if (!k) return;
+      const rec = (authData && authData.key_record) || {};
+      const isAdmin = Boolean(authData && authData.is_admin);
+      const profile = {
+        key: k,
+        is_admin: isAdmin,
+        role: isAdmin ? "admin" : String(rec.role || (authData && authData.role) || "guest"),
+        recipient: String(rec.recipient || (isAdmin ? "Quản Trị Viên (Admin)" : "Người dùng đã xác thực")),
+        maskedKey: maskAccessKey(k),
+        savedAt: Date.now()
+      };
+      try {
+        localStorage.setItem(AUTH_REMEMBERED_LOGIN_STORAGE_KEY, JSON.stringify(profile));
+      } catch (_e) {}
+    }
+
+    function clearRememberedLogin() {
+      try {
+        localStorage.removeItem(AUTH_REMEMBERED_LOGIN_STORAGE_KEY);
+      } catch (_e) {}
+    }
+
+    function renderLoginGateView(forceManual) {
+      const autoBox = document.getElementById("auto-login-status-box");
+      const quickSec = document.getElementById("quick-login-section");
+      const manualSec = document.getElementById("manual-login-fields");
+      const backWrap = document.getElementById("back-to-quick-login-wrap");
+      const remembered = readRememberedLogin();
+
+      if (autoBox) autoBox.style.display = "none";
+
+      if (remembered && remembered.key && !forceManual) {
+        if (quickSec) quickSec.style.display = "block";
+        if (manualSec) manualSec.style.display = "none";
+        const rolePill = document.getElementById("remembered-role-pill");
+        const maskEl = document.getElementById("remembered-key-mask");
+        const nameEl = document.getElementById("remembered-recipient-name");
+        if (rolePill) {
+          rolePill.textContent = remembered.is_admin ? "👑 Admin · Đã xác thực" : "👤 Đã xác thực";
+        }
+        if (maskEl) {
+          maskEl.textContent = remembered.maskedKey || maskAccessKey(remembered.key);
+        }
+        if (nameEl) {
+          nameEl.textContent = remembered.recipient || "Thiết bị đã ghi nhớ đăng nhập";
+        }
+      } else {
+        if (quickSec) quickSec.style.display = "none";
+        if (manualSec) manualSec.style.display = "block";
+        if (backWrap) {
+          backWrap.style.display = (remembered && remembered.key) ? "flex" : "none";
+        }
+        const keyInput = document.getElementById("key-input");
+        if (keyInput) {
+          setTimeout(function() {
+            try { keyInput.focus(); } catch (_e) {}
+          }, 30);
+        }
       }
-      errEl.textContent = "Đang xác thực Key...";
+    }
+
+    function showManualKeyLoginForm() {
+      const errEl = document.getElementById("login-error-msg");
+      if (errEl) errEl.textContent = "";
+      renderLoginGateView(true);
+    }
+
+    function forgetRememberedLogin() {
+      clearStoredActiveSession();
+      clearRememberedLogin();
+      const keyInput = document.getElementById("key-input");
+      if (keyInput) keyInput.value = "";
+      const errEl = document.getElementById("login-error-msg");
+      if (errEl) {
+        errEl.style.color = "#065f46";
+        errEl.textContent = "Đã xóa Key ghi nhớ khỏi trình duyệt này.";
+      }
+      renderLoginGateView(true);
+    }
+
+    async function loginWithRememberedKey() {
+      const remembered = readRememberedLogin();
+      if (!remembered || !remembered.key) {
+        renderLoginGateView(true);
+        return false;
+      }
+      return await verifyLogin(remembered.key, { isRememberedQuickLogin: true });
+    }
+
+    async function verifyLogin(overrideKey, options) {
+      const opts = options || {};
+      const keyInput = document.getElementById("key-input");
+      const k = (typeof overrideKey === "string" ? overrideKey : ((keyInput && keyInput.value) || "")).trim();
+      const errEl = document.getElementById("login-error-msg");
+      if (errEl) errEl.style.color = "";
+      if (!k) {
+        if (errEl) errEl.textContent = "Vui lòng nhập Key truy cập trước khi mở giao diện!";
+        return false;
+      }
+      if (!opts.isAutoRestore && errEl) {
+        errEl.textContent = "Đang xác thực Key...";
+      }
       let data = null;
       let resOk = false;
+      let serverRejectedExplicitly = false;
       try {
         const res = await fetch("/api/auth/verify-key", {
           method: "POST",
@@ -8261,11 +8533,14 @@ grass</textarea>
         });
         data = await res.json();
         resOk = res.ok && data && data.valid;
+        if (!resOk && (res.status === 401 || res.status === 403 || (data && data.valid === false))) {
+          serverRejectedExplicitly = true;
+        }
       } catch (_offlineErr) {
         const validOffline = {
-          "uav_admin_master_key_vn2000": { valid: true, is_admin: true, allow_tpu: true, key_record: { role: "admin" } },
-          "uav_guest_demo_tpu_on": { valid: true, is_admin: false, allow_tpu: true, key_record: { role: "guest" } },
-          "uav_guest_demo_red_warning": { valid: true, is_admin: false, allow_tpu: false, key_record: { role: "guest" } }
+          "uav_admin_master_key_vn2000": { valid: true, is_admin: true, allow_tpu: true, key_record: { role: "admin", recipient: "Admin Quản Trị Hệ Thống" } },
+          "uav_guest_demo_tpu_on": { valid: true, is_admin: false, allow_tpu: true, key_record: { role: "guest", recipient: "Đội Bay Khảo Sát Đồng Tháp (TPU ON)" } },
+          "uav_guest_demo_red_warning": { valid: true, is_admin: false, allow_tpu: false, key_record: { role: "guest", recipient: "Khách Thử Nghiệm" } }
         };
         const localKeys = getOfflineAdminKeys();
         const matchedCustom = localKeys.find(function(item) { return item.key === k; });
@@ -8280,30 +8555,58 @@ grass</textarea>
         }
       }
       if (!resOk || !data || !data.valid) {
-        errEl.textContent = (data && data.reason) || "Key không hợp lệ hoặc đã hết hạn!";
+        clearStoredActiveSession();
+        if (serverRejectedExplicitly) {
+          const rem = readRememberedLogin();
+          if (rem && rem.key === k) clearRememberedLogin();
+        }
         document.getElementById("authenticated-workspace").style.display = "none";
         document.getElementById("login-gate-wrapper").style.display = "flex";
-        return;
+        renderLoginGateView(true);
+        if (errEl) {
+          errEl.style.color = "";
+          errEl.textContent = (data && data.reason) || "Key không hợp lệ hoặc đã hết hạn!";
+        }
+        return false;
       }
+
+      // Lưu phiên đang đăng nhập để Reload/F5 không hỏi lại Key
+      writeStoredActiveSession(k);
+      const rememberChk = document.getElementById("remember-device-chk");
+      const shouldRemember = Boolean(
+        opts.isAutoRestore ||
+        opts.isRememberedQuickLogin ||
+        !rememberChk ||
+        rememberChk.checked
+      );
+      if (shouldRemember) {
+        writeRememberedLogin(k, data);
+      }
+
       resetInMemoryKeyState();
       activeKey = k;
       currentKeyRecord = data.key_record || {};
-      errEl.textContent = "";
+      if (errEl) errEl.textContent = "";
+      const autoBox = document.getElementById("auto-login-status-box");
+      if (autoBox) autoBox.style.display = "none";
       document.getElementById("login-gate-wrapper").style.display = "none";
       document.getElementById("authenticated-workspace").style.display = "block";
 
       const adminBtn = document.getElementById("btn-admin-toggle");
       const adminPanel = document.getElementById("admin-key-management-panel");
       const nameLabel = document.getElementById("user-name-label");
+      const roleBadge = document.getElementById("user-role-badge");
       if (data.is_admin) {
         adminBtn.style.display = "inline-flex";
         adminPanel.style.display = "none";
         nameLabel.textContent = "Admin · Nhận diện & kiểm duyệt";
+        if (roleBadge) roleBadge.innerHTML = "<span aria-hidden=\\"true\\"></span>Admin";
         await refreshKeys();
       } else {
         adminBtn.style.display = "none";
         adminPanel.style.display = "none";
         nameLabel.textContent = "Nhận diện & kiểm duyệt";
+        if (roleBadge) roleBadge.innerHTML = "<span aria-hidden=\\"true\\"></span>Đã đăng nhập";
       }
 
       // Nạp tiến trình & bộ nhớ học ĐỘC LẬP của đúng Key này (mặc định mở KHÔNG GIAN TRỐNG, không tự nạp ảnh mẫu)
@@ -8324,22 +8627,65 @@ grass</textarea>
         fitOverview();
         drawSelectedTilePreview();
       });
+      return true;
     }
 
     function logoutSession() {
       if (activeKey) {
         saveKeyWorkspaceState(false);
       }
+      // Chỉ xóa phiên đang mở (để Log out thật sự), VẪN GIỮ UAV_REMEMBERED_LOGIN_V1 để lần Login sau không hỏi Key
+      clearStoredActiveSession();
       resetInMemoryKeyState();
       activeKey = "";
       currentKeyRecord = null;
-      document.getElementById("key-input").value = "";
-      document.getElementById("login-error-msg").textContent = "";
+      const keyInput = document.getElementById("key-input");
+      if (keyInput) keyInput.value = "";
+      const errEl = document.getElementById("login-error-msg");
+      if (errEl) {
+        errEl.style.color = "";
+        errEl.textContent = "";
+      }
       document.getElementById("btn-admin-toggle").style.display = "none";
       document.getElementById("admin-key-management-panel").style.display = "none";
       document.getElementById("authenticated-workspace").style.display = "none";
       document.getElementById("login-gate-wrapper").style.display = "flex";
+      renderLoginGateView(false);
     }
+
+    function initAuthSessionOnBoot() {
+      const activeSess = readStoredActiveSession();
+      if (activeSess && activeSess.key) {
+        const autoBox = document.getElementById("auto-login-status-box");
+        const quickSec = document.getElementById("quick-login-section");
+        const manualSec = document.getElementById("manual-login-fields");
+        if (quickSec) quickSec.style.display = "none";
+        if (manualSec) manualSec.style.display = "none";
+        if (autoBox) autoBox.style.display = "block";
+        verifyLogin(activeSess.key, { isAutoRestore: true });
+      } else {
+        renderLoginGateView(false);
+      }
+    }
+
+    document.addEventListener("keydown", function(e) {
+      if (e.key !== "Enter") return;
+      const gate = document.getElementById("login-gate-wrapper");
+      const quickSec = document.getElementById("quick-login-section");
+      if (gate && gate.style.display !== "none" && quickSec && quickSec.style.display !== "none") {
+        e.preventDefault();
+        loginWithRememberedKey();
+      }
+    });
+
+    window.addEventListener("beforeunload", function() {
+      if (!activeKey) return;
+      try {
+        const keyId = getKeyStorageId(activeKey);
+        const snap = serializeKeyWorkspaceSnapshot();
+        localStorage.setItem("UAV_KEY_WORKSPACE_V1::" + keyId, JSON.stringify(snap));
+      } catch (_e) {}
+    });
 
     function getOfflineAdminKeys() {
       const defaults = [
@@ -9696,9 +10042,20 @@ grass</textarea>
       a.click();
       a.remove();
     }
+
+    window.addEventListener("storage", function(e) {
+      if (e && e.key === AUTH_ACTIVE_SESSION_STORAGE_KEY && !e.newValue && activeKey) {
+        logoutSession();
+      } else if (e && e.key === AUTH_REMEMBERED_LOGIN_STORAGE_KEY && !activeKey) {
+        renderLoginGateView(false);
+      }
+    });
+
+    initAuthSessionOnBoot();
   </script>
 </body>
 </html>
+
 
 `;
 }
